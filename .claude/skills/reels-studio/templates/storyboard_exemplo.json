@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "handle": "@seuperfil",
+  "palette": {"bg": ["#0F172A", "#6D28D9"], "text": "#FFFFFF", "accent": "#FACC15"},
+  "progress_bar": true,
+  "scenes": [
+    {"text": "Você está postando do jeito ERRADO", "duration": 2.4, "anim": "words", "highlight": ["ERRADO"], "size": 112},
+    {"text": "3 ajustes que dobram seu alcance", "duration": 2.2, "anim": "pop", "highlight": ["dobram"]},
+    {"text": "1. Gancho nos 2 primeiros segundos|2. Legenda na tela|3. Final que pede ação", "duration": 4.5, "anim": "list", "size": 70},
+    {"text": "Quem aplica, cresce.", "subtitle": "Quem ignora, some do feed.", "duration": 2.4, "anim": "slide_up", "highlight": ["cresce."]},
+    {"text": "SALVA e manda pra quem precisa", "duration": 2.5, "anim": "zoom", "highlight": ["SALVA"], "bg": ["#111827", "#DC2626"]}
+  ]
+}

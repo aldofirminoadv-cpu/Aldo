@@ -1,0 +1,105 @@
+---
+name: reels-studio
+description: Estúdio de Reels de ponta a ponta — pesquisa o que está em alta no Instagram (Apify), cria roteiros com gancho, gera vídeos animados (motion graphics / tipografia cinética), edita vídeos enviados pelo usuário (corte, 9:16, legendas, gancho, CTA, trilha), escreve legenda + hashtags e agenda/publica no Instagram, TikTok, YouTube Shorts e Facebook (Metricool ou Picsart), depois mede os resultados e ajusta. Use sempre que o usuário pedir para criar, editar, animar ou postar vídeo/Reel/Short/TikTok, descobrir tendências ou virais do nicho, montar calendário de vídeos, ou crescer seguidores e engajamento com vídeo.
+---
+
+# Reels Studio
+
+Objetivo: transformar tendências reais do nicho em vídeos curtos próprios, publicá-los no melhor horário e aprender com os números a cada ciclo. Fale com o usuário em português do Brasil.
+
+## Ferramentas que esta skill usa
+
+| Etapa | Ferramenta principal | Alternativa |
+|---|---|---|
+| Tendências | `mcp__Meu_Apify__apify--instagram-reel-scraper`, `...instagram-profile-scraper`, `get-dataset-items` | busca web |
+| Animação | `scripts/animate.py` (local, grátis) | Picsart scenes (`picsart_scene_*`), Adobe `animate_design` |
+| Edição de vídeo enviado | `scripts/edit_video.py` (ffmpeg) | Adobe `video_create_quick_cut` / `video_resize`, Picsart `picsart_media_reframe_video` |
+| Legendas automáticas | `picsart_media_transcribe` → gerar `.srt` | usuário fornece o texto |
+| Publicação | Metricool `createScheduledPost` + `getBestTimeToPostByNetwork` | Picsart `picsart_social_post_preview` |
+| Resultados | Metricool `getAnalyticsDataByMetrics` | Apify no próprio perfil |
+
+Carregue as ferramentas MCP com `ToolSearch` (`select:<nome>`) antes de usar. Se uma não estiver conectada, diga qual falta e siga com a alternativa.
+
+## Regras que não mudam
+
+1. **Inspiração, não cópia.** Tendências servem para extrair *formato, gancho, ritmo, tema e áudio*. Nunca baixe nem reposte vídeo de terceiros, nem reutilize trechos, rosto ou marca de outra pessoa. O vídeo final é sempre conteúdo original do usuário.
+2. **Publicar exige aprovação.** Antes da primeira publicação de cada vídeo, mostre: arquivo final (ou quadro de capa), legenda, hashtags, rede(s) e horário — e espere o "ok". Só publique sem confirmar se o usuário ativou explicitamente o *modo piloto automático* para aquele lote (ver `references/publicacao.md`); registre isso e ainda assim envie o resumo do que foi agendado.
+3. **Declarar IA.** Vídeos gerados ou muito alterados por IA vão com `isAiGenerated: true` (Instagram), `isAigc: true` (TikTok), `isAiGeneratedContent` (YouTube) quando o conteúdo for sintético/realista.
+4. **Custos.** Apify, transcrição e recursos do Picsart podem gastar créditos. Diga antes quando uma etapa for paga (ex.: `includeTranscript`, `includeDownloadedVideo`) e prefira a opção grátis/local quando der o mesmo resultado.
+5. **Nada de promessas falsas** de seguidores ou números garantidos. Fale em hipóteses testáveis.
+
+## Primeira vez: perfil do criador
+
+Se não existir `perfil_criador.md` na pasta de trabalho do usuário (ou no repositório), pergunte de uma vez só e salve:
+- @ do perfil e redes onde publica
+- nicho e público-alvo; objetivo (seguidores, vendas, autoridade)
+- 3–10 perfis de referência/concorrentes
+- tom de voz, cores da marca (hex), fonte preferida
+- frequência desejada e fuso horário
+- se pode aparecer rosto/voz; se quer piloto automático
+
+Use `templates/perfil_criador.md` como modelo. Leia esse arquivo no início de toda execução.
+
+## Fluxo principal
+
+### 1. Radar de tendências
+Detalhes em `references/tendencias.md`. Resumo:
+1. Rode `apify--instagram-reel-scraper` com os perfis de referência (`resultsLimit` 20–30, `onlyPostsNewerThan: "14 days"`, `skipPinnedPosts: true`). Busque seguidores com `apify--instagram-profile-scraper` para cada perfil.
+2. Salve os itens em JSON e rode:
+   `python3 scripts/rank_trends.py dados.json --followers seguidores.json --md tendencias.md`
+3. Entregue ao usuário: top 5 formatos que estão funcionando, os ganchos, áudios e hashtags recorrentes, duração ideal, e **3–5 ideias de vídeo adaptadas ao nicho dele** (com gancho escrito).
+
+### 2. Roteiro
+Para cada ideia aprovada, escreva (ver `references/roteiro.md`):
+- **Gancho (0–2 s)** — texto na tela + fala; uma promessa ou tensão concreta.
+- **Desenvolvimento** — 3 a 5 batidas curtas, uma ideia por tela, troca visual a cada 1,5–3 s.
+- **Payoff + CTA** — pedir *salvar*, *compartilhar* ou *comentar palavra-chave* (comentário e compartilhamento pesam mais que curtida).
+- Duração alvo = mediana dos melhores do nicho (normalmente 7–30 s).
+
+### 3A. Vídeo animado (sem gravar)
+1. Converta o roteiro em `storyboard.json` (modelo: `templates/storyboard_exemplo.json`; cores e @ do perfil do criador; `highlight` nas palavras-chave; `anim` variado: `words`, `pop`, `slide_up`, `typewriter`, `zoom`, `list` com itens separados por `|`).
+2. Confira um quadro antes de renderizar tudo:
+   `python3 scripts/animate.py storyboard.json -o x --preview-frame 1.0 previa.png` — abra a imagem e verifique legibilidade/corte.
+3. Renderize: `python3 scripts/animate.py storyboard.json -o reel.mp4`
+4. Para animações mais ricas (personagens, cartoon, foto do produto animada), use as cenas do Picsart: leia `picsart_scene_capabilities` e `picsart_scene_recipe`, monte com `picsart_scene_apply_template/patch`, valide e exporte com `picsart_scene_export` (consome créditos — confirme).
+
+### 3B. Vídeo enviado pelo usuário
+1. Inspecione: `ffprobe` (duração, resolução, áudio). Para escolher os melhores trechos, extraia quadros (`ffmpeg -vf fps=1/2,scale=270:-1,tile=4x4`) e olhe, ou use `picsart_media_screen_moments` / `picsart_media_transcribe`.
+2. Legendas: transcreva (Picsart `picsart_media_transcribe`) e escreva um `.srt` com frases de no máximo ~5 palavras por bloco, revisando ortografia. Ver `references/edicao.md`.
+3. Edite:
+   ```
+   python3 scripts/edit_video.py bruto.mp4 -o reel.mp4 --start 1.2 --end 28 --speed 1.05 \
+     --hook "Ninguém te conta isso sobre X" --srt legendas.srt \
+     --cta "Comenta EU QUERO" --handle @perfil --music trilha.mp3 --music-volume 0.15
+   ```
+   `--reframe blur` (padrão) mantém o vídeo horizontal inteiro com fundo desfocado; `crop` preenche a tela cortando as laterais.
+4. Vários clipes: edite cada um e junte com `ffmpeg -f concat` (ver `references/edicao.md`).
+5. Revise 2–3 quadros (início com gancho, meio com legenda, fim com CTA) antes de mostrar ao usuário.
+
+### 4. Legenda, hashtags e capa
+- Primeira linha da legenda = reforço do gancho (aparece antes do "mais").
+- Corpo curto com valor + pergunta para gerar comentário; CTA claro.
+- 3–8 hashtags: mistura de nicho específico + médias das tendências; nada de hashtag genérica gigante.
+- Capa: gere um quadro com o gancho (`--preview-frame` ou `ffmpeg -ss`) ou use `videoCoverMilliseconds`.
+- Se a skill `anthropic-skills:skill-instagram` estiver disponível, use-a para refinar legenda e tirar "cara de IA".
+
+### 5. Publicação
+Ver `references/publicacao.md` (JSON pronto para Metricool, hospedagem do arquivo, horários).
+1. `getBrandSettings` → `blogId` e fuso. 2. `getBestTimeToPostByNetwork` para a semana. 3. O arquivo precisa de URL pública (Picsart `picsart_upload_local_files`/drive, Google Drive vinculado ao Metricool, ou outro host que o usuário indicar). 4. Mostre o resumo e peça aprovação. 5. `createScheduledPost` com `instagramData.type: "REEL"` (ou `TRIAL_REEL` para testar com não seguidores). Para TikTok/Shorts/Facebook Reels, inclua os providers no mesmo post. 6. Devolva os `plannerUrl`.
+
+Sem Metricool: `picsart_social_post_preview` abre a prévia em que o próprio usuário clica em Postar/Agendar.
+
+### 6. Medir e ajustar (a cada 7 dias)
+- Puxe métricas dos posts publicados (Metricool `getAnalyticsAvailableMetrics` → `getAnalyticsDataByMetrics`, ou Apify no próprio @).
+- Compare cada vídeo com a mediana do perfil: views, retenção/tempo médio se disponível, salvamentos, compartilhamentos, seguidores ganhos.
+- Registre em `historico_conteudo.md` (data, formato, gancho, duração, áudio, resultado) e diga o que repetir, o que mudar e qual será o próximo teste (um variável por vez: gancho, duração, formato, horário).
+
+## Rotina automática (opcional)
+Se o usuário quiser recorrência, proponha uma tarefa agendada semanal (`mcp__claude-code-remote__create_trigger`) que executa: radar de tendências → 3 roteiros → vídeos animados → agendamento como **rascunho** (`draft: true`) ou para revisão, enviando o resumo. Só use agendamento direto (`draft: false`) com piloto automático explicitamente ativado.
+
+## Entregáveis em cada execução
+- `tendencias.md` (quando houver pesquisa)
+- vídeo(s) final(is) `.mp4` 1080×1920, H.264/AAC, ≤ 90 s
+- legenda + hashtags prontas para copiar
+- links do agendamento (ou a prévia de postagem)
+- próxima ação sugerida
