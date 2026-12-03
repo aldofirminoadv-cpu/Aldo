@@ -1,0 +1,13 @@
+{
+  "fps": 30,
+  "palette": {"bg": ["#14532D", "#0F172A"], "text": "#FFFFFF", "accent": "#A3E635"},
+  "progress_bar": true,
+  "scenes": [
+    {"text": "Uma tampinha. Um copo. Um pneu velho.", "duration": 2.8, "anim": "typewriter", "size": 96},
+    {"text": "Bastam para criar o MOSQUITO da dengue", "duration": 2.6, "anim": "pop", "highlight": ["MOSQUITO", "dengue"], "bg": ["#450A0A", "#0F172A"]},
+    {"text": "Calor + chuva + lixo acumulado", "subtitle": "a combinação perfeita do verão", "duration": 2.8, "anim": "words", "highlight": ["lixo"]},
+    {"text": "Descarte garrafas e embalagens|Guarde pneus em local coberto|Vire baldes e vasilhas", "duration": 5.0, "anim": "list", "size": 74, "highlight": ["Descarte", "Guarde", "Vire"]},
+    {"text": "10 minutos por semana olhando seu quintal", "subtitle": "fazem toda a diferença", "duration": 2.8, "anim": "slide_up", "highlight": ["10", "minutos"]},
+    {"text": "Lixo no lugar certo SALVA vidas", "subtitle": "Compartilhe com sua família", "duration": 3.0, "anim": "zoom", "highlight": ["SALVA"], "bg": ["#166534", "#0F172A"]}
+  ]
+}

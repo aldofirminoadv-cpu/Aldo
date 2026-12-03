@@ -194,7 +194,7 @@ class Renderer:
 
         sub = scene.get("subtitle")
         if sub:
-            sf = self.font(max(40, size // 2))
+            sf = self.font(max(54, int(size * 0.55)))
             p = ease_out_cubic((lt - 0.35) / 0.4)
             a = int(255 * max(0, min(p, 1)) * out_fade)
             sw = sf.getlength(sub)
