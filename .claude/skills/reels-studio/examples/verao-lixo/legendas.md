@@ -8,7 +8,7 @@ Leve uma sacola, traga seu lixo de volta e dê o exemplo.
 
 👉 Compartilhe com quem vai pra praia esse fim de semana.
 
-#praialimpa #verão #descarteconsciente #meioambiente #lixonolugarcerto
+#praialimpa #verão #descarteconsciente #MataDeSaoJoao #AldoBolinha
 
 ## 02 — Chuva e bueiro (18 s)
 Sua rua alaga toda vez que chove? 🌧️
@@ -18,7 +18,7 @@ Coloque o lixo pra fora só no dia e horário da coleta.
 
 👉 Manda no grupo do seu bairro.
 
-#alagamento #chuvasdeverão #lixonolugarcerto #cidadelimpa #descarteconsciente
+#alagamento #chuvasdeverão #lixonolugarcerto #MataDeSaoJoao #AldoBolinha
 
 ## 03 — Dengue (19 s)
 Uma tampinha, um copo, um pneu velho. É o que basta pro mosquito da dengue. 🦟
@@ -28,4 +28,4 @@ Calor + chuva + lixo acumulado = criadouro. Descarte garrafas e embalagens, guar
 
 👉 Compartilhe com sua família.
 
-#dengue #combateàdengue #verão #lixonolugarcerto #saúde
+#dengue #combateàdengue #verão #MataDeSaoJoao #AldoBolinha

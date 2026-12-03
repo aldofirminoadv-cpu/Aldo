@@ -1,0 +1,51 @@
+# Catálogo de efeitos e transições (`scripts/animate.py`)
+
+Tudo roda localmente (Pillow + numpy + ffmpeg), sem custo. Sons de impacto, tijolos, água e "whoosh" são
+sintetizados automaticamente (`"sfx": true`); desligue com `"sfx": false`.
+
+## Efeitos de cena (`"fx": [...]`)
+| fx | O que faz | Bom para |
+|---|---|---|
+| `bricks_build` | tijolos caem e constroem uma parede atrás do texto (`build_time`, padrão 1,6 s) | "tijolo por tijolo", obras, construção do mandato |
+| `waterfall` | cachoeira animada (lâmina d'água, gotas, espuma, lago com ondas); `band: [0.12, 0.88]` | meio ambiente, rios, abastecimento |
+| `rain` | chuva diagonal com respingos | alerta de chuva, alagamentos |
+| `confetti` | confete caindo | aprovações, vitórias, aniversários |
+| `shine` | brilho que passa por cima do texto | frase-tese, slogan, fechamento |
+| `shake` | tremor de câmera no início da cena + som de impacto | "URGENTE", revelação |
+
+## Transições de entrada (`"transition"`)
+| transition | Duração padrão | Descrição |
+|---|---|---|
+| `wall_break` | 1,3 s | parede despenca, racha e explode em tijolos 3D revelando a próxima cena |
+| `water` | 1,2 s | a tela enche de água e escoa revelando a nova cena |
+| `slide` | 0,45 s | troca vertical estilo feed |
+| `zoom` | 0,5 s | avanço de câmera |
+| `glitch` | 0,4 s | falha digital (RGB + fatias) |
+| `flash` | 0,35 s | flash branco |
+| `fade` | 0,4 s | dissolve |
+Ajuste com `"transition_duration"`.
+
+## Animações de texto (`"anim"`)
+`words` (palavra a palavra), `pop`, `slide_up`, `typewriter`, `zoom`, `list` (itens separados por `|`),
+`3d` (texto gira no eixo horizontal com perspectiva), `counter` (número contando: texto com `{n}` +
+`"counter": {"from": 0, "to": 150, "prefix": "R$ ", "suffix": " mil", "decimals": 0}`).
+Texto em relevo 3D: `"text_depth": 8` no roteiro (ou `"depth"` por cena).
+
+## Fotos, vídeos e recortes
+- `"media": "foto.jpg"` → fundo com zoom lento (Ken Burns) e escurecimento (`media_dim`).
+- `"media": "trecho.mp4"` → vídeo de fundo (cortado para 9:16 automaticamente).
+- `"overlay": {"path": "aldo_recortado.png", "pos": [0.5, 0.78], "scale": 0.6}` → PNG sem fundo que entra com "pop".
+  Para recortar a pessoa da foto: Adobe `image_remove_background` (após `adobe_mandatory_init`) ou Picsart.
+
+## Receitas
+- **Problema → solução:** cena 1 com foto do problema (`media`), cena 2 `wall_break` + `3d` "RESOLVIDO".
+- **Prestação de contas:** `bricks_build` + `counter` + `confetti`.
+- **Alerta de chuva:** `rain` + `shake` no gancho, `water` na virada.
+- **Slogan final:** `3d` + `shine` + `handle`.
+
+## Efeitos fotorrealistas com IA (opcional, pagos)
+Quando o usuário quiser cachoeira/parede real filmada, cenas 3D realistas ou B-roll gerado:
+- Figma Weave (`weave_find_model` → `weave_run_model`) para gerar clipes de vídeo/imagem com modelos generativos;
+- Adobe (`animate_design`, `video_create_quick_cut`, Firefly) e Picsart (`picsart_scene_*`, export) para motion e montagem.
+Sempre: avisar o custo antes, nunca gerar rosto/voz de pessoa real, marcar como conteúdo de IA. Use o clipe gerado
+como `media` de uma cena e aplique as transições locais por cima.

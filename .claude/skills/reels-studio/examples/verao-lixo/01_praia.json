@@ -1,13 +1,86 @@
 {
   "fps": 30,
-  "palette": {"bg": ["#0EA5E9", "#F59E0B"], "text": "#FFFFFF", "accent": "#FDE047"},
+  "palette": {
+    "bg": [
+      "#0EA5E9",
+      "#F59E0B"
+    ],
+    "text": "#FFFFFF",
+    "accent": "#FDE047"
+  },
   "progress_bar": true,
   "scenes": [
-    {"text": "Você levou tudo pra praia...", "duration": 2.3, "anim": "words", "highlight": ["praia..."], "size": 110},
-    {"text": "Por que o LIXO ficou na areia?", "duration": 2.4, "anim": "pop", "highlight": ["LIXO"], "bg": ["#0C4A6E", "#B91C1C"]},
-    {"text": "No verão, as praias recebem muito mais gente", "subtitle": "e muito mais lixo", "duration": 2.8, "anim": "slide_up", "highlight": ["verão,"]},
-    {"text": "Plástico na areia|vai parar no mar|e volta pra você", "duration": 4.2, "anim": "list", "size": 82, "highlight": ["mar"]},
-    {"text": "Leve uma sacola e traga seu lixo de volta", "duration": 2.8, "anim": "words", "highlight": ["sacola", "volta"]},
-    {"text": "Praia limpa é responsabilidade de TODOS", "subtitle": "Compartilhe esse alerta", "duration": 3.0, "anim": "zoom", "highlight": ["TODOS"], "bg": ["#065F46", "#0EA5E9"]}
-  ]
+    {
+      "text": "Você levou tudo pra praia...",
+      "duration": 2.3,
+      "anim": "words",
+      "highlight": [
+        "praia..."
+      ],
+      "size": 110
+    },
+    {
+      "text": "Por que o LIXO ficou na areia?",
+      "duration": 2.4,
+      "anim": "pop",
+      "highlight": [
+        "LIXO"
+      ],
+      "bg": [
+        "#0C4A6E",
+        "#B91C1C"
+      ],
+      "fx": [
+        "shake"
+      ],
+      "transition": "flash"
+    },
+    {
+      "text": "No verão, as praias recebem muito mais gente",
+      "subtitle": "e muito mais lixo",
+      "duration": 2.8,
+      "anim": "slide_up",
+      "highlight": [
+        "verão,"
+      ]
+    },
+    {
+      "text": "Plástico na areia|vai parar no mar|e volta pra você",
+      "duration": 4.2,
+      "anim": "list",
+      "size": 82,
+      "highlight": [
+        "mar"
+      ],
+      "transition": "water"
+    },
+    {
+      "text": "Leve uma sacola e traga seu lixo de volta",
+      "duration": 2.8,
+      "anim": "words",
+      "highlight": [
+        "sacola",
+        "volta"
+      ]
+    },
+    {
+      "text": "Praia limpa é responsabilidade de TODOS",
+      "subtitle": "Compartilhe esse alerta",
+      "duration": 3.0,
+      "anim": "zoom",
+      "highlight": [
+        "TODOS"
+      ],
+      "bg": [
+        "#065F46",
+        "#0EA5E9"
+      ],
+      "transition": "zoom",
+      "fx": [
+        "shine"
+      ]
+    }
+  ],
+  "handle": "@aldobolinha",
+  "text_depth": 8
 }

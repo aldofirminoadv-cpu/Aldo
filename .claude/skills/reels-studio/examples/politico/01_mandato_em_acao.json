@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "text_depth": 9,
+  "palette": {"bg": ["#0A1A3F", "#1E40AF"], "text": "#FFFFFF", "accent": "#FACC15"},
+  "progress_bar": true,
+  "scenes": [
+    {"text": "Tijolo por tijolo", "subtitle": "é assim que se constrói uma cidade", "duration": 3.4, "fx": ["bricks_build", "shine"], "anim": "pop", "highlight": ["tijolo"], "size": 120},
+    {"text": "Derrubando BARREIRAS", "duration": 2.6, "transition": "wall_break", "anim": "3d", "highlight": ["BARREIRAS"], "size": 116, "fx": ["shine"]},
+    {"text": "Indicação: WhatsApp integrado ao SAMU", "subtitle": "Litoral e Sede com acesso mais fácil", "duration": 3.2, "transition": "slide", "anim": "words", "highlight": ["SAMU"], "size": 96},
+    {"text": "Crédito com juros reduzidos para a cooperativa de transporte", "subtitle": "frota renovada, serviço melhor", "duration": 3.4, "transition": "glitch", "anim": "words", "highlight": ["juros", "reduzidos"], "size": 84},
+    {"text": "Perto das pessoas, perto de você", "duration": 3.0, "transition": "water", "anim": "3d", "highlight": ["você"], "fx": ["shine"], "size": 104},
+    {"text": "Qual a demanda do seu bairro?", "subtitle": "Comenta aqui que eu respondo", "duration": 3.0, "transition": "flash", "anim": "pop", "highlight": ["bairro?"], "fx": ["confetti"], "size": 100}
+  ]
+}

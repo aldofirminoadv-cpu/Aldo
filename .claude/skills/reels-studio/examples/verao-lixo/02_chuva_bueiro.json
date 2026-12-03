@@ -1,13 +1,95 @@
 {
   "fps": 30,
-  "palette": {"bg": ["#111827", "#1E3A8A"], "text": "#FFFFFF", "accent": "#38BDF8"},
+  "palette": {
+    "bg": [
+      "#111827",
+      "#1E3A8A"
+    ],
+    "text": "#FFFFFF",
+    "accent": "#38BDF8"
+  },
   "progress_bar": true,
   "scenes": [
-    {"text": "Sua rua alaga toda vez que chove?", "duration": 2.4, "anim": "words", "highlight": ["alaga"], "size": 110},
-    {"text": "A culpa pode estar na sua calçada", "duration": 2.4, "anim": "pop", "highlight": ["calçada"]},
-    {"text": "Verão é época de chuvas fortes", "subtitle": "e o lixo jogado na rua vai direto pro bueiro", "duration": 3.0, "anim": "slide_up", "highlight": ["chuvas"]},
-    {"text": "Bueiro entupido|Água sem saída|Rua alagada", "duration": 4.0, "anim": "list", "size": 88, "highlight": ["alagada"], "bg": ["#1F2937", "#7F1D1D"]},
-    {"text": "Coloque o lixo pra fora só no dia e horário da coleta", "duration": 3.2, "anim": "words", "highlight": ["dia", "horário"], "size": 90},
-    {"text": "Lixo no lugar certo evita ALAGAMENTO", "subtitle": "Manda pro grupo do seu bairro", "duration": 3.0, "anim": "zoom", "highlight": ["ALAGAMENTO"], "bg": ["#0F172A", "#0369A1"]}
-  ]
+    {
+      "text": "Sua rua alaga toda vez que chove?",
+      "duration": 2.4,
+      "anim": "words",
+      "highlight": [
+        "alaga"
+      ],
+      "size": 110,
+      "fx": [
+        "rain"
+      ]
+    },
+    {
+      "text": "A culpa pode estar na sua calçada",
+      "duration": 2.4,
+      "anim": "pop",
+      "highlight": [
+        "calçada"
+      ],
+      "fx": [
+        "rain"
+      ],
+      "transition": "slide"
+    },
+    {
+      "text": "Verão é época de chuvas fortes",
+      "subtitle": "e o lixo jogado na rua vai direto pro bueiro",
+      "duration": 3.0,
+      "anim": "slide_up",
+      "highlight": [
+        "chuvas"
+      ],
+      "fx": [
+        "rain"
+      ],
+      "transition": "fade"
+    },
+    {
+      "text": "Bueiro entupido|Água sem saída|Rua alagada",
+      "duration": 4.0,
+      "anim": "list",
+      "size": 88,
+      "highlight": [
+        "alagada"
+      ],
+      "bg": [
+        "#1F2937",
+        "#7F1D1D"
+      ],
+      "transition": "water"
+    },
+    {
+      "text": "Coloque o lixo pra fora só no dia e horário da coleta",
+      "duration": 3.2,
+      "anim": "words",
+      "highlight": [
+        "dia",
+        "horário"
+      ],
+      "size": 90,
+      "transition": "slide"
+    },
+    {
+      "text": "Lixo no lugar certo evita ALAGAMENTO",
+      "subtitle": "Manda pro grupo do seu bairro",
+      "duration": 3.0,
+      "anim": "zoom",
+      "highlight": [
+        "ALAGAMENTO"
+      ],
+      "bg": [
+        "#0F172A",
+        "#0369A1"
+      ],
+      "transition": "wall_break",
+      "fx": [
+        "shine"
+      ]
+    }
+  ],
+  "handle": "@aldobolinha",
+  "text_depth": 8
 }

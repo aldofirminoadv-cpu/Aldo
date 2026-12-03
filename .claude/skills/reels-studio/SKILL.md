@@ -1,6 +1,6 @@
 ---
 name: reels-studio
-description: Estúdio de Reels de ponta a ponta — pesquisa o que está em alta no Instagram (Apify), cria roteiros com gancho, gera vídeos animados (motion graphics / tipografia cinética), edita vídeos enviados pelo usuário (corte, 9:16, legendas, gancho, CTA, trilha), escreve legenda + hashtags e agenda/publica no Instagram, TikTok, YouTube Shorts e Facebook (Metricool ou Picsart), depois mede os resultados e ajusta. Use sempre que o usuário pedir para criar, editar, animar ou postar vídeo/Reel/Short/TikTok, descobrir tendências ou virais do nicho, montar calendário de vídeos, ou crescer seguidores e engajamento com vídeo.
+description: Estúdio de Reels de ponta a ponta, ajustado para o mandato do vereador Aldo Bolinha (@aldobolinha, nicho político) — pesquisa o que está em alta no Instagram (Apify) e nos perfis de referência, cria roteiros com gancho, gera vídeos animados com efeitos (parede de tijolos sendo construída e quebrando, cachoeira, água enchendo a tela, chuva, texto 3D, contador, confete, glitch, transições com som), edita vídeos enviados pelo usuário (corte, 9:16, legendas, gancho, CTA, trilha), escreve legenda + hashtags e agenda/publica no Instagram, TikTok, YouTube Shorts e Facebook (Metricool ou Picsart), depois mede os resultados e ajusta. Use sempre que o usuário pedir para criar, editar, animar ou postar vídeo/Reel/Short/TikTok, descobrir tendências ou virais do nicho, montar calendário de vídeos, ou crescer seguidores e engajamento com vídeo.
 ---
 
 # Reels Studio
@@ -27,10 +27,11 @@ Carregue as ferramentas MCP com `ToolSearch` (`select:<nome>`) antes de usar. Se
 3. **Declarar IA.** Vídeos gerados ou muito alterados por IA vão com `isAiGenerated: true` (Instagram), `isAigc: true` (TikTok), `isAiGeneratedContent` (YouTube) quando o conteúdo for sintético/realista.
 4. **Custos.** Apify, transcrição e recursos do Picsart podem gastar créditos. Diga antes quando uma etapa for paga (ex.: `includeTranscript`, `includeDownloadedVideo`) e prefira a opção grátis/local quando der o mesmo resultado.
 5. **Nada de promessas falsas** de seguidores ou números garantidos. Fale em hipóteses testáveis.
+6. **Conteúdo político:** só fatos verificáveis (conferir com o usuário/fonte oficial), nada de deepfake ou fala/rosto sintético de pessoa real, sem pedido explícito de voto fora do período eleitoral, sem recursos da Câmara em conteúdo pessoal. Detalhes em `references/nicho_politico.md`.
 
-## Primeira vez: perfil do criador
+## Perfil do criador
 
-Se não existir `perfil_criador.md` na pasta de trabalho do usuário (ou no repositório), pergunte de uma vez só e salve:
+O perfil já preenchido está em `perfil_criador.md` (nesta pasta da skill) — leia no início de toda execução, junto com `references/nicho_politico.md` sempre que o conteúdo for do mandato. Se faltar algo ou for outro criador, pergunte de uma vez só e salve:
 - @ do perfil e redes onde publica
 - nicho e público-alvo; objetivo (seguidores, vendas, autoridade)
 - 3–10 perfis de referência/concorrentes
@@ -44,7 +45,7 @@ Use `templates/perfil_criador.md` como modelo. Leia esse arquivo no início de t
 
 ### 1. Radar de tendências
 Detalhes em `references/tendencias.md`. Resumo:
-1. Rode `apify--instagram-reel-scraper` com os perfis de referência (`resultsLimit` 20–30, `onlyPostsNewerThan: "14 days"`, `skipPinnedPosts: true`). Busque seguidores com `apify--instagram-profile-scraper` para cada perfil.
+1. Rode `apify--instagram-reel-scraper` com os perfis de referência do `perfil_criador.md` (políticos nacionais + vereadores/prefeitos de cidades parecidas + criadores de edição; descubra novos via `relatedProfiles`) (`resultsLimit` 20–30, `onlyPostsNewerThan: "14 days"`, `skipPinnedPosts: true`). Busque seguidores com `apify--instagram-profile-scraper` para cada perfil.
 2. Salve os itens em JSON e rode:
    `python3 scripts/rank_trends.py dados.json --followers seguidores.json --md tendencias.md`
 3. Entregue ao usuário: top 5 formatos que estão funcionando, os ganchos, áudios e hashtags recorrentes, duração ideal, e **3–5 ideias de vídeo adaptadas ao nicho dele** (com gancho escrito).
@@ -57,11 +58,11 @@ Para cada ideia aprovada, escreva (ver `references/roteiro.md`):
 - Duração alvo = mediana dos melhores do nicho (normalmente 7–30 s).
 
 ### 3A. Vídeo animado (sem gravar)
-1. Converta o roteiro em `storyboard.json` (modelo: `templates/storyboard_exemplo.json`; cores e @ do perfil do criador; `highlight` nas palavras-chave; `anim` variado: `words`, `pop`, `slide_up`, `typewriter`, `zoom`, `list` com itens separados por `|`).
-2. Confira um quadro antes de renderizar tudo:
-   `python3 scripts/animate.py storyboard.json -o x --preview-frame 1.0 previa.png` — abra a imagem e verifique legibilidade/corte.
+1. Converta o roteiro em `storyboard.json` (modelos: `examples/politico/01_mandato_em_acao.json`, `examples/verao-lixo/*.json`, `templates/storyboard_exemplo.json`). Use cores e @ do perfil; `highlight` nas palavras-chave; varie `anim` (`words`, `pop`, `slide_up`, `typewriter`, `zoom`, `list`, `3d`, `counter`) e use **efeitos e transições** do catálogo `references/efeitos.md` (`bricks_build`, `wall_break`, `waterfall`, `water`, `rain`, `confetti`, `shine`, `shake`, `glitch`, `slide`, `zoom`, `flash`). Regra de ritmo: um efeito "grande" (parede, água) a cada 2–3 cenas; nas outras, transições rápidas. Fotos/vídeos do usuário entram como `media` ou `overlay`.
+2. Confira antes de renderizar tudo:
+   `python3 scripts/animate.py storyboard.json -o x --contact-sheet folha.png` (quadros-chave de cada cena e transição) ou `--preview-frame 1.0 previa.png` — abra a imagem e verifique legibilidade/corte.
 3. Renderize: `python3 scripts/animate.py storyboard.json -o reel.mp4`
-4. Para animações mais ricas (personagens, cartoon, foto do produto animada), use as cenas do Picsart: leia `picsart_scene_capabilities` e `picsart_scene_recipe`, monte com `picsart_scene_apply_template/patch`, valide e exporte com `picsart_scene_export` (consome créditos — confirme).
+4. Para efeitos fotorrealistas (cachoeira/parede filmadas, B-roll gerado por IA) veja a seção final de `references/efeitos.md`. Para personagens/cartoon, use as cenas do Picsart: leia `picsart_scene_capabilities` e `picsart_scene_recipe`, monte com `picsart_scene_apply_template/patch`, valide e exporte com `picsart_scene_export` (consome créditos — confirme).
 
 ### 3B. Vídeo enviado pelo usuário
 1. Inspecione: `ffprobe` (duração, resolução, áudio). Para escolher os melhores trechos, extraia quadros (`ffmpeg -vf fps=1/2,scale=270:-1,tile=4x4`) e olhe, ou use `picsart_media_screen_moments` / `picsart_media_transcribe`.
