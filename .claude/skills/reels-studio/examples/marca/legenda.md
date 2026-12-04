@@ -16,3 +16,14 @@ Tradição que inspira. Juventude que transforma.
 
 **Observações:** fotos reais (ensaio) recortadas sem fundo — é edição, não IA generativa. Para narrar com a
 sua voz: grave as falas dos campos "say" em ordem e rode `scripts/narrate.py ... --audio voz.mp3`.
+
+---
+# 02 — Os 5 pilares com locutor (40,6 s)
+Mesmo vídeo do 01, narrado por um locutor com voz sintética (Kokoro `pm_alex`, voz genérica, não imita
+ninguém). As falas ficaram em 3ª pessoa ("o mandato do vereador Aldo Bolinha") para não parecer a voz do Aldo.
+Gerar de novo: `python3 scripts/narrate.py examples/marca/02_cinco_pilares_locutor.json -o examples/marca/narrado/02_cinco_pilares_locutor_narrado.json --engine kokoro --voice pm_alex --rate +6%`
+e depois `python3 scripts/explainer.py examples/marca/narrado/02_cinco_pilares_locutor_narrado.json -o examples/marca/02_cinco_pilares_locutor.mp4`.
+No notebook, com internet, `--engine edge` (padrão, voz pt-BR-AntonioNeural) também funciona.
+
+**Legenda:** a mesma do 01, acrescentando no fim: "🎙️ Narração com voz gerada por IA."
+**Ao publicar:** ative o rótulo "Feito com IA" do Instagram (exigência da Res. TSE 23.610/2019 para conteúdo com IA).

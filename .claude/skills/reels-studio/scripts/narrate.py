@@ -10,6 +10,9 @@ palavra para a legenda palavra a palavra. Saída: um novo roteiro pronto para o 
   python3 explainer.py roteiro_narrado.json -o reel.mp4
 
 Vozes pt-BR boas: pt-BR-AntonioNeural (masc.), pt-BR-FranciscaNeural (fem.), pt-BR-ThalitaMultilingualNeural.
+--engine kokoro usa a voz Kokoro (open source, roda no próprio computador, sem internet depois do 1º download
+  de ~350 MB em ~/.cache/reels-studio/kokoro):  pip install kokoro-onnx soundfile
+  vozes pt-BR: pm_alex (masc., padrão), pm_santa (masc.), pf_dora (fem.).
 --engine test gera silêncio com tempos estimados (para testar sem internet).
 --audio voz.mp3 usa uma gravação SUA (uma só, cenas em ordem) no lugar da IA: as durações das cenas
 viram proporcionais ao texto; para legendas exatas, transcreva e passe captions.srt no roteiro.
@@ -57,7 +60,58 @@ async def tts_edge(text, voice, rate, path):
     return words
 
 
+KOKORO_URL = "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/"
+_kokoro = None
+
+
+def kokoro_model():
+    global _kokoro
+    if _kokoro is None:
+        try:
+            from kokoro_onnx import Kokoro
+        except ImportError:
+            die("instale a voz Kokoro com:  pip install kokoro-onnx soundfile")
+        d = os.environ.get("KOKORO_DIR", os.path.expanduser("~/.cache/reels-studio/kokoro"))
+        os.makedirs(d, exist_ok=True)
+        for f in ("kokoro-v1.0.onnx", "voices-v1.0.bin"):
+            dst = os.path.join(d, f)
+            if not os.path.exists(dst):
+                import urllib.request
+                print(f"baixando {f} (uma vez só)...", file=sys.stderr)
+                urllib.request.urlretrieve(KOKORO_URL + f, dst + ".part")
+                os.replace(dst + ".part", dst)
+        _kokoro = Kokoro(os.path.join(d, "kokoro-v1.0.onnx"), os.path.join(d, "voices-v1.0.bin"))
+    return _kokoro
+
+
+def tts_kokoro(text, voice, rate, path):
+    """Gera frase a frase: o tempo de cada frase é exato e as palavras são distribuídas dentro dela."""
+    import re
+    import numpy as np
+    import soundfile as sf
+    k = kokoro_model()
+    if not voice.startswith(("pm_", "pf_")):
+        voice = "pm_alex"
+    speed = 1.0 + float(rate.strip("%")) / 100 if rate else 1.0
+    parts = [p.strip() for p in re.findall(r"[^,.;:!?]+[,.;:!?]*", text) if p.strip()]
+    audio, words, t, sr = [], [], 0.0, 24000
+    for p in parts:
+        a, sr = k.create(p, voice=voice, speed=speed, lang="pt-br")
+        nz = np.nonzero(np.abs(a) > 0.01)[0]                 # tira o silêncio das pontas
+        if len(nz):
+            a = a[max(0, nz[0] - int(0.02 * sr)): nz[-1] + int(0.04 * sr)]
+        d = len(a) / sr
+        words += spread(p, t, t + d)
+        pause = 0.28 if p[-1] in ".!?" else 0.16 if p[-1] in ",;:" else 0.06
+        audio += [a, np.zeros(int(pause * sr), dtype=a.dtype)]
+        t += d + pause
+    sf.write(path, np.concatenate(audio[:-1]), sr, format="WAV")
+    return words
+
+
 def synth(text, args, path):
+    if args.engine == "kokoro":
+        return tts_kokoro(text, args.voice, args.rate, path)
     if args.engine == "test":
         dur = max(1.0, len(text) / 15.0)
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"anullsrc=r=24000:cl=mono",
@@ -81,7 +135,7 @@ def main():
     ap.add_argument("--voice", default="pt-BR-AntonioNeural")
     ap.add_argument("--rate", default="+8%", help="velocidade da fala (+10%% = mais rápido, ritmo de Reels)")
     ap.add_argument("--pad", type=float, default=0.35, help="respiro (s) depois de cada fala")
-    ap.add_argument("--engine", choices=["edge", "test"], default="edge")
+    ap.add_argument("--engine", choices=["edge", "kokoro", "test"], default="edge")
     ap.add_argument("--audio", help="gravação própria com todas as falas em ordem")
     args = ap.parse_args()
     require("ffmpeg")
@@ -113,7 +167,7 @@ def main():
         for i, sc in enumerate(scenes):
             tx = sc.get("say")
             if tx:
-                path = os.path.join(tmp, f"s{i:02d}.mp3")
+                path = os.path.join(tmp, f"s{i:02d}." + ("wav" if args.engine == "kokoro" else "mp3"))
                 ws = synth(tx, args, path)
                 d = probe(path)["duration"]
                 sc["duration"] = round(max(float(sc.get("min_duration", 1.5)), lead + d + args.pad), 3)

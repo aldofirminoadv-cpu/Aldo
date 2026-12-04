@@ -91,6 +91,11 @@ python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
 - Vozes pt-BR: `pt-BR-AntonioNeural`, `pt-BR-FranciscaNeural`, `pt-BR-ThalitaMultilingualNeural`.
 - Gravação própria do vereador: `--audio voz.mp3` (cenas proporcionais ao texto; para legenda exata, transcreva
   com `picsart_media_transcribe` e use `captions.srt`).
+- Voz local (sem depender do serviço da Microsoft): `--engine kokoro --voice pm_alex` (masc., padrão),
+  `pm_santa` (masc.) ou `pf_dora` (fem.). `pip install kokoro-onnx soundfile`; baixa ~350 MB do GitHub na
+  1ª vez (`~/.cache/reels-studio/kokoro`). Tempo das frases exato, palavras distribuídas dentro da frase.
+- Locutor (voz sintética) fala em **3ª pessoa** ("o mandato do vereador Aldo Bolinha"), nunca "eu/meu":
+  em 1ª pessoa pareceria a voz do vereador. `min_duration` = duração original da cena evita encurtar a montagem.
 - Sem internet: `--engine test` gera silêncio com tempos estimados, só para conferir o ritmo.
 - Voz sintética nunca imita pessoa real; post com voz de IA vai marcado como IA (`isAiGenerated`).
 - Como as durações mudam, mantenha os `at` dos elementos dentro de ~70% da duração da fala.
