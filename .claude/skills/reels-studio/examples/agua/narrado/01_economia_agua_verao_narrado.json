@@ -1,0 +1,503 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "theme": "aldo",
+  "captions": {
+    "chunk": 4,
+    "y": 0.84,
+    "size": 60,
+    "words": "01_economia_agua_verao_narrado_palavras.json"
+  },
+  "progress_bar": true,
+  "scenes": [
+    {
+      "duration": 4.426,
+      "bg": {
+        "style": "gradient",
+        "colors": [
+          "ciano",
+          "azul"
+        ]
+      },
+      "punch": [
+        1.6
+      ],
+      "say": "No verão, o consumo de água aumenta. E cada gota conta.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "No verão, cada gota conta",
+          "size": 100,
+          "highlight": [
+            "gota"
+          ],
+          "y": 0.13
+        },
+        {
+          "type": "sticker",
+          "emoji": "☀️",
+          "size": 200,
+          "x": 0.18,
+          "y": 0.33,
+          "at": 0.4
+        },
+        {
+          "type": "sticker",
+          "emoji": "💧",
+          "size": 220,
+          "x": 0.82,
+          "y": 0.36,
+          "at": 0.9
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_camisa-social_falando_horizontal.png",
+          "size": 1000,
+          "wiggle": false,
+          "x": 0.5,
+          "y": 0.8,
+          "enter": "slide_up",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "duration": 6.383,
+      "transition": "whip",
+      "bg": {
+        "style": "paper"
+      },
+      "say": "Banho de quinze minutos: cento e trinta e cinco litros. Em cinco minutos, quarenta e cinco.",
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🚿",
+          "size": 200,
+          "x": 0.5,
+          "y": 0.11
+        },
+        {
+          "type": "title",
+          "text": "Banho mais curto",
+          "size": 90,
+          "color": "ink",
+          "stroke": 0,
+          "highlight": [
+            "curto"
+          ],
+          "y": 0.22
+        },
+        {
+          "type": "chart",
+          "kind": "bar",
+          "y": 0.5,
+          "at": 0.4,
+          "bars": [
+            {
+              "label": "15 min",
+              "value": 135,
+              "suffix": " L",
+              "color": "alert"
+            },
+            {
+              "label": "5 min",
+              "value": 45,
+              "suffix": " L",
+              "color": "verde"
+            }
+          ]
+        },
+        {
+          "type": "scribble",
+          "kind": "circle",
+          "box": [
+            0.55,
+            0.52,
+            0.32,
+            0.2
+          ],
+          "color": "verde",
+          "at": 3.0,
+          "dur": 0.6
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Sabesp (registro meio aberto)",
+          "bg": "marinho",
+          "y": 0.73,
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "duration": 5.7,
+      "transition": "swipe_up",
+      "bg": {
+        "color": "marinho",
+        "grid": true
+      },
+      "say": "Escovar os dentes com a torneira aberta: doze litros. Fechada, menos de um.",
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🪥",
+          "size": 190,
+          "x": 0.2,
+          "y": 0.13,
+          "angle": -10
+        },
+        {
+          "type": "title",
+          "text": "Torneira aberta",
+          "size": 90,
+          "highlight": [
+            "aberta"
+          ],
+          "y": 0.15
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 12,
+          "suffix": " litros",
+          "color": "alert",
+          "dur": 1.3,
+          "y": 0.36,
+          "at": 0.3
+        },
+        {
+          "type": "text",
+          "text": "escovando os dentes por 5 minutos",
+          "font": "head",
+          "size": 48,
+          "y": 0.47,
+          "at": 0.8
+        },
+        {
+          "type": "sticker",
+          "text": "Fecha a torneira!",
+          "color": "verde",
+          "size": 130,
+          "angle": -6,
+          "x": 0.5,
+          "y": 0.62,
+          "at": 2.4
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Sabesp",
+          "bg": "azul",
+          "y": 0.73,
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "duration": 5.46,
+      "transition": "slide",
+      "say": "Calçada na mangueira: duzentos e setenta e nove litros. Na vassoura, zero.",
+      "elements": [
+        {
+          "type": "split",
+          "a": {
+            "label": "MANGUEIRA",
+            "text": "279 litros em 15 minutos",
+            "highlight": [
+              "279"
+            ],
+            "bg": "alert"
+          },
+          "b": {
+            "label": "VASSOURA",
+            "text": "0 litro para varrer a calçada",
+            "highlight": [
+              "0"
+            ],
+            "bg": "verde",
+            "color": "ink"
+          }
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Sabesp",
+          "bg": "marinho",
+          "y": 0.4,
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "duration": 5.294,
+      "transition": "whip",
+      "bg": {
+        "style": "paper"
+      },
+      "say": "Carro na mangueira: duzentos e dezesseis litros. No balde, quarenta.",
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🚗",
+          "size": 200,
+          "x": 0.5,
+          "y": 0.11
+        },
+        {
+          "type": "title",
+          "text": "Balde no lugar da mangueira",
+          "size": 80,
+          "color": "ink",
+          "stroke": 0,
+          "highlight": [
+            "Balde"
+          ],
+          "y": 0.22
+        },
+        {
+          "type": "chart",
+          "kind": "bar",
+          "y": 0.52,
+          "at": 0.4,
+          "bars": [
+            {
+              "label": "Mangueira 30 min",
+              "value": 216,
+              "suffix": " L",
+              "color": "alert"
+            },
+            {
+              "label": "Balde",
+              "value": 40,
+              "suffix": " L",
+              "color": "turquesa"
+            }
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Sabesp",
+          "bg": "marinho",
+          "y": 0.73,
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "duration": 6.028,
+      "transition": "iris",
+      "bg": {
+        "color": "turquesa"
+      },
+      "say": "Conserte vazamentos, reuse a água da máquina, regue cedo ou à noite e tampe a caixa d'água.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Mais 4 atitudes",
+          "size": 96,
+          "highlight": [
+            "4"
+          ],
+          "y": 0.11
+        },
+        {
+          "type": "checklist",
+          "y": 0.4,
+          "at": 0.4,
+          "step": 1.0,
+          "items": [
+            "Conserte vazamentos",
+            "Reuse a água da máquina",
+            "Regue cedo ou à noite",
+            "Caixa d'água tampada"
+          ],
+          "size": 62
+        },
+        {
+          "type": "sticker",
+          "emoji": "🦟",
+          "size": 150,
+          "x": 0.85,
+          "y": 0.66,
+          "at": 3.6
+        },
+        {
+          "type": "sticker",
+          "text": "Contra a dengue também",
+          "color": "verde",
+          "size": 80,
+          "angle": -5,
+          "x": 0.45,
+          "y": 0.68,
+          "at": 3.8
+        }
+      ]
+    },
+    {
+      "duration": 5.49,
+      "transition": "zoom_in",
+      "bg": {
+        "image": "../../explainer/assets/litoral.png",
+        "blur": 4,
+        "dim": 0.35
+      },
+      "say": "Mata de São João recebe muita gente no verão. Economizar é garantir água para todos.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Água para todo mundo",
+          "size": 96,
+          "highlight": [
+            "todo",
+            "mundo"
+          ],
+          "y": 0.11
+        },
+        {
+          "type": "pins",
+          "at": 0.3,
+          "step": 0.6,
+          "pins": [
+            {
+              "x": 0.3,
+              "y": 0.36,
+              "label": "Praia do Forte"
+            },
+            {
+              "x": 0.68,
+              "y": 0.48,
+              "label": "Imbassaí"
+            },
+            {
+              "x": 0.4,
+              "y": 0.62,
+              "label": "Sauípe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 3.605,
+      "transition": "whip",
+      "bg": {
+        "color": "claro"
+      },
+      "say": "Preservar é um dos pilares do mandato do vereador Aldo Bolinha.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Pilar 2",
+          "bg": "marinho",
+          "color": "verde",
+          "y": 0.07
+        },
+        {
+          "type": "title",
+          "text": "Preservar",
+          "size": 150,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.15
+        },
+        {
+          "type": "text",
+          "text": "Cidade sustentável para as próximas gerações.",
+          "font": "head",
+          "size": 50,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.27,
+          "at": 0.3
+        },
+        {
+          "type": "image",
+          "src": "marca:pilares/pilar-2-sustentabilidade.png",
+          "w": 0.4,
+          "x": 0.27,
+          "y": 0.5,
+          "angle": -6,
+          "at": 0.5
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_camisa-social_maos-juntas_vertical.png",
+          "size": 1000,
+          "wiggle": false,
+          "x": 0.72,
+          "y": 0.78,
+          "enter": "slide_left",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "duration": 3.231,
+      "transition": "flash",
+      "bg": {
+        "style": "gradient",
+        "colors": [
+          "azul",
+          "marinho"
+        ]
+      },
+      "say": "Qual dica você já usa? Comenta aqui!",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Qual dica você já usa?",
+          "size": 92,
+          "highlight": [
+            "você"
+          ],
+          "y": 0.2
+        },
+        {
+          "type": "comment",
+          "keyword": "ÁGUA",
+          "avatar": "../VC",
+          "at": 0.5,
+          "y": 0.42
+        },
+        {
+          "type": "sticker",
+          "emoji": "👇",
+          "size": 140,
+          "x": 0.5,
+          "y": 0.58,
+          "at": 2.0
+        }
+      ]
+    },
+    {
+      "duration": 3.498,
+      "transition": "iris",
+      "bg": {
+        "color": "claro"
+      },
+      "captions": false,
+      "handle": false,
+      "say": "Tradição que inspira. Juventude que transforma.",
+      "elements": [
+        {
+          "type": "image",
+          "src": "marca:logos/logo-quadrado-com-slogan.png",
+          "style": "full",
+          "w": 0.95,
+          "y": 0.47,
+          "enter": "zoom"
+        },
+        {
+          "type": "pill",
+          "text": "Segue @aldobolinha",
+          "bg": "azul",
+          "color": "verde",
+          "size": 44,
+          "y": 0.8,
+          "at": 0.8
+        }
+      ]
+    }
+  ],
+  "narration": "01_economia_agua_verao_narrado_voz.m4a",
+  "music_volume": 0.15,
+  "music": "trilha.m4a"
+}

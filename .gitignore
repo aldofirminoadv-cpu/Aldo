@@ -5,3 +5,4 @@ __pycache__/
 .claude/skills/reels-studio/marca/fotos/
 .claude/skills/reels-studio/marca/videos/
 .claude/skills/reels-studio/examples/marca/*.mp4
+.claude/skills/reels-studio/examples/agua/*.mp4

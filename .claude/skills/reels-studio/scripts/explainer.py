@@ -664,9 +664,13 @@ def el_chat(ctx, el, et):
 def el_checklist(ctx, el, et):
     items = el["items"]
     step = float(el.get("step", 0.7))
-    f = ctx.font(50, "body")
-    lh = 110
+    size = int(el.get("size", 50))
+    lh = int(size * 2.2)
     img = Image.new("RGBA", (int(W * 0.86), lh * len(items) + 20), (0, 0, 0, 0))
+    f = ctx.font(size, "body")
+    while size > 30 and max(f.getlength(it) for it in items) > img.width - 120:   # encolhe para caber
+        size -= 2
+        f = ctx.font(size, "body")
     d = ImageDraw.Draw(img)
     for i, it in enumerate(items):
         t0 = i * step
@@ -685,7 +689,7 @@ def el_checklist(ctx, el, et):
                 e = (chk - 0.5) / 0.5
                 pts = [pts[0], pts[1], (pts[1][0] + (pts[2][0] - pts[1][0]) * e, pts[1][1] + (pts[2][1] - pts[1][1]) * e)]
             d.line(pts, fill=ctx.c("accent"), width=12, joint="curve")
-        d.text((110, y + 12), it, font=f, fill=ctx.c("text", a))
+        d.text((110, y + 40), it, font=f, fill=ctx.c("text", a), anchor="lm")
     return img
 
 

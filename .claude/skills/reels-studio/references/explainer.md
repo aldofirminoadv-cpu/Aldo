@@ -113,7 +113,7 @@ python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
 | `counter` | `from`, `to`, `prefix`, `suffix`, `dur`, `label` | odômetro com som de roleta |
 | `flow` | `nodes[]`, `edges`, `direction` (`vertical`, `horizontal`, `zigzag`), `positions`, `step`, `numbers` | fluxograma: nós entram em sequência, setas se desenham, pontos correm pelas setas |
 | `timeline` | `items[{label,text}]`, `step`, `alert_last` | linha do tempo vertical numerada |
-| `checklist` | `items[]`, `step` | itens com ✓ desenhado |
+| `checklist` | `items[]`, `step`, `size` (padrão 50; encolhe sozinho para caber) | itens com ✓ desenhado |
 | `chart` | `kind` `bar` (`bars[{label,value,prefix,suffix,color}]`) ou `line` (`points[]`, `labels[]`) | gráfico que cresce |
 | `scoreboard` | `left`, `right`, `steps[[t,a,b]]` | placar "VERDADE 2 × 0 BOATO" que pulsa a cada ponto |
 | `split` | `a`/`b` `{label,text,highlight,image,bg,color}` | tela dividida boato × fato, antes × depois |
