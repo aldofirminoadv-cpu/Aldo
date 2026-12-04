@@ -62,12 +62,12 @@
       ]
     },
     {
-      "duration": 6.383,
+      "duration": 6.973,
       "transition": "whip",
       "bg": {
         "style": "paper"
       },
-      "say": "Banho de quinze minutos: cento e trinta e cinco litros. Em cinco minutos, quarenta e cinco.",
+      "say": "Um banho de quinze minutos com o chuveiro ligado gasta cento e quarenta e quatro litros. Desligue enquanto se ensaboa.",
       "elements": [
         {
           "type": "sticker",
@@ -78,51 +78,49 @@
         },
         {
           "type": "title",
-          "text": "Banho mais curto",
-          "size": 90,
+          "text": "Banho de 15 minutos",
+          "size": 86,
           "color": "ink",
           "stroke": 0,
           "highlight": [
-            "curto"
+            "15"
           ],
           "y": 0.22
         },
         {
-          "type": "chart",
-          "kind": "bar",
-          "y": 0.5,
-          "at": 0.4,
-          "bars": [
-            {
-              "label": "15 min",
-              "value": 135,
-              "suffix": " L",
-              "color": "alert"
-            },
-            {
-              "label": "5 min",
-              "value": 45,
-              "suffix": " L",
-              "color": "verde"
-            }
-          ]
+          "type": "counter",
+          "from": 0,
+          "to": 144,
+          "suffix": " litros",
+          "color": "alert",
+          "dur": 1.5,
+          "y": 0.38,
+          "at": 0.3
         },
         {
-          "type": "scribble",
-          "kind": "circle",
-          "box": [
-            0.55,
-            0.52,
-            0.32,
-            0.2
-          ],
+          "type": "text",
+          "text": "com o chuveiro ligado o tempo todo",
+          "font": "head",
+          "size": 48,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.48,
+          "at": 0.8
+        },
+        {
+          "type": "sticker",
+          "text": "Desligue para se ensaboar",
           "color": "verde",
-          "at": 3.0,
-          "dur": 0.6
+          "text_color": "#0A477D",
+          "size": 90,
+          "angle": -5,
+          "x": 0.5,
+          "y": 0.6,
+          "at": 2.6
         },
         {
           "type": "pill",
-          "text": "Fonte: Sabesp (registro meio aberto)",
+          "text": "Fonte: Embasa",
           "bg": "marinho",
           "y": 0.73,
           "at": 1.2
@@ -130,62 +128,62 @@
       ]
     },
     {
-      "duration": 5.7,
+      "duration": 6.47,
       "transition": "swipe_up",
       "bg": {
         "color": "marinho",
         "grid": true
       },
-      "say": "Escovar os dentes com a torneira aberta: doze litros. Fechada, menos de um.",
+      "say": "Escovar os dentes com a torneira aberta: cerca de vinte e cinco litros. Fechada, só um.",
       "elements": [
         {
           "type": "sticker",
           "emoji": "🪥",
-          "size": 190,
-          "x": 0.2,
-          "y": 0.13,
+          "size": 170,
+          "x": 0.14,
+          "y": 0.1,
           "angle": -10
         },
         {
           "type": "title",
-          "text": "Torneira aberta",
-          "size": 90,
+          "text": "Escovando os dentes",
+          "size": 86,
           "highlight": [
-            "aberta"
+            "dentes"
           ],
           "y": 0.15
         },
         {
-          "type": "counter",
-          "from": 0,
-          "to": 12,
-          "suffix": " litros",
-          "color": "alert",
-          "dur": 1.3,
-          "y": 0.36,
-          "at": 0.3
+          "type": "chart",
+          "kind": "bar",
+          "y": 0.46,
+          "at": 0.4,
+          "bars": [
+            {
+              "label": "Torneira aberta",
+              "value": 25,
+              "suffix": " L",
+              "color": "alert"
+            },
+            {
+              "label": "Torneira fechada",
+              "value": 1,
+              "suffix": " L",
+              "color": "verde"
+            }
+          ]
         },
         {
           "type": "text",
-          "text": "escovando os dentes por 5 minutos",
+          "text": "5 minutos de escovação",
           "font": "head",
-          "size": 48,
-          "y": 0.47,
-          "at": 0.8
-        },
-        {
-          "type": "sticker",
-          "text": "Fecha a torneira!",
-          "color": "verde",
-          "size": 130,
-          "angle": -6,
-          "x": 0.5,
-          "y": 0.62,
-          "at": 2.4
+          "size": 46,
+          "y": 0.65,
+          "at": 1.0
         },
         {
           "type": "pill",
-          "text": "Fonte: Sabesp",
+          "text": "Fonte: Embasa",
           "bg": "azul",
           "y": 0.73,
           "at": 1.4
@@ -193,25 +191,25 @@
       ]
     },
     {
-      "duration": 5.46,
+      "duration": 8.425,
       "transition": "slide",
-      "say": "Calçada na mangueira: duzentos e setenta e nove litros. Na vassoura, zero.",
+      "say": "Louça com a torneira aberta, quinze minutos: duzentos e quarenta e três litros. Fechando para ensaboar, quarenta e seis.",
       "elements": [
         {
           "type": "split",
           "a": {
-            "label": "MANGUEIRA",
-            "text": "279 litros em 15 minutos",
+            "label": "TORNEIRA ABERTA",
+            "text": "243 litros lavando louça por 15 minutos",
             "highlight": [
-              "279"
+              "243"
             ],
             "bg": "alert"
           },
           "b": {
-            "label": "VASSOURA",
-            "text": "0 litro para varrer a calçada",
+            "label": "FECHADA PARA ENSABOAR",
+            "text": "46 litros",
             "highlight": [
-              "0"
+              "46"
             ],
             "bg": "verde",
             "color": "ink"
@@ -219,7 +217,7 @@
         },
         {
           "type": "pill",
-          "text": "Fonte: Sabesp",
+          "text": "Fonte: Embasa",
           "bg": "marinho",
           "y": 0.4,
           "at": 1.4
@@ -227,67 +225,12 @@
       ]
     },
     {
-      "duration": 5.294,
-      "transition": "whip",
-      "bg": {
-        "style": "paper"
-      },
-      "say": "Carro na mangueira: duzentos e dezesseis litros. No balde, quarenta.",
-      "elements": [
-        {
-          "type": "sticker",
-          "emoji": "🚗",
-          "size": 200,
-          "x": 0.5,
-          "y": 0.11
-        },
-        {
-          "type": "title",
-          "text": "Balde no lugar da mangueira",
-          "size": 80,
-          "color": "ink",
-          "stroke": 0,
-          "highlight": [
-            "Balde"
-          ],
-          "y": 0.22
-        },
-        {
-          "type": "chart",
-          "kind": "bar",
-          "y": 0.52,
-          "at": 0.4,
-          "bars": [
-            {
-              "label": "Mangueira 30 min",
-              "value": 216,
-              "suffix": " L",
-              "color": "alert"
-            },
-            {
-              "label": "Balde",
-              "value": 40,
-              "suffix": " L",
-              "color": "turquesa"
-            }
-          ]
-        },
-        {
-          "type": "pill",
-          "text": "Fonte: Sabesp",
-          "bg": "marinho",
-          "y": 0.73,
-          "at": 1.2
-        }
-      ]
-    },
-    {
-      "duration": 6.028,
+      "duration": 7.175,
       "transition": "iris",
       "bg": {
         "color": "turquesa"
       },
-      "say": "Conserte vazamentos, reuse a água da máquina, regue cedo ou à noite e tampe a caixa d'água.",
+      "say": "E mais: conserte vazamentos, varra a calçada em vez de lavar, use balde no carro e tampe a caixa d'água.",
       "elements": [
         {
           "type": "title",
@@ -305,8 +248,8 @@
           "step": 1.0,
           "items": [
             "Conserte vazamentos",
-            "Reuse a água da máquina",
-            "Regue cedo ou à noite",
+            "Varra a calçada, não lave",
+            "Carro: balde, não mangueira",
             "Caixa d'água tampada"
           ],
           "size": 62
