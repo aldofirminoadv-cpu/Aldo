@@ -1,4 +1,4 @@
-# Estilo "explicativo em camadas" (`scripts/explainer.py`)
+# Estilo "explicativo em camadas" (`scripts/explainer.py` + `scripts/narrate.py`)
 
 Referência analisada: @renatomorais.ai (reels de notícia/curiosidade feitos com IA, 14–67 s, sem rosto).
 O que faz esse formato reter: **uma informação nova a cada 1–3 s**, sempre com um elemento gráfico entrando
@@ -22,7 +22,9 @@ Transições: corte seco na maioria; `whip` (zoom rápido com borrão), `flash`,
 python3 scripts/explainer.py roteiro.json -o x --contact-sheet folha.png   # confira antes
 python3 scripts/explainer.py roteiro.json -o reel.mp4                      # ~2x o tempo do vídeo
 ```
-Exemplo completo: `examples/explainer/01_caminho_da_demanda.json` (30 s, todos os blocos principais).
+Exemplos: `examples/explainer/01_caminho_da_demanda.json` (fluxograma, checklist, chat, boato × fato) e
+`examples/explainer/02_praia_limpa_mix.json` (a mistura completa: colagem, figurinhas, vídeo no celular, B-roll de fundo,
+rabiscos, contador, pinos de mapa, card de publicação, câmera, granulação e 6 transições diferentes).
 
 ## Estrutura do JSON
 ```json
@@ -47,6 +49,52 @@ Exemplo completo: `examples/explainer/01_caminho_da_demanda.json` (30 s, todos o
 - Cores aceitam nome do tema (`accent`, `alert`, `muted`, `panel`, `text`) ou hex.
 - Emoji é removido do vídeo (a fonte não tem) — use emoji só na legenda do post.
 
+## Direção de montagem — a "mistura" que prende a atenção
+O segredo do formato não é um efeito, é **trocar de recurso visual a cada frase da narração**. Para cada
+frase do roteiro, escolha o recurso pelo *tipo de informação* e nunca repita o mesmo tipo duas cenas seguidas:
+
+| A frase fala de… | Recurso principal | Tempero (escolha 1–2) |
+|---|---|---|
+| gancho / pergunta | `title` grande + `collage` ou `video` de fundo | `sticker` palavra ("ALERTA", "URGENTE"), `punch` |
+| um número | `counter` ou `ring` | `scribble` underline, `pill` com a fonte, `sticker` emoji |
+| um lugar | `bg.image` do lugar + `pins` | `pill` com o bairro, `camera` aproximando |
+| uma data / prazo | `calendar` | `scribble` circle no dia, `timeline` |
+| um processo / "como funciona" | `flow` ou `checklist` | `icons` |
+| antes × depois, boato × fato | `split` | `stamp` VERDADE/BOATO, `scoreboard` |
+| documento, notícia, publicação | `post` (style `news` ou `post`), `image` print | `reticle` ou `scribble` box no trecho, `quote` |
+| um vídeo/registro real | `video` em cartão ou `phone` | `sticker` "ASSISTA" + `scribble` arrow |
+| pessoas / comunidade | `collage` de fotos, `image` style `cutout` | `sticker` emoji (💙 🙌), `chat` |
+| pedido de ação | `comment` digitando a palavra-chave | `sticker` 👇, `pill` com o @, `punch` |
+
+Camadas por cena (de trás para frente): **fundo que se mexe** (vídeo, foto com zoom, `neon`, `paper`, `grid`) →
+**mídia principal** → **gráfico/texto** → **tempero** (figurinha, rabisco, carimbo) → **legenda palavra a palavra**.
+Cada camada entra com uma pequena defasagem (`at` 0, 0.3, 0.8, 1.4 s) — é isso que dá a sensação de edição "cheia".
+Transições alternadas: `whip` → `swipe_up` → `iris` → `cut` → `zoom_in` → `flash`. Um `punch` de zoom em toda
+palavra forte da narração.
+
+### De onde vem cada mídia
+- **Fotos e vídeos do usuário** (sessões, visitas, bairros): melhor opção — reais e de graça.
+- **Recorte de pessoa/objeto para figurinha**: Adobe `image_remove_background` (ou Picsart) → PNG → `image` style `cutout` ou `sticker` com `src`.
+- **Prints de documentos públicos** (Diário Oficial, site da Câmara/Prefeitura): `image` ou `post` style `news` com a fonte.
+- **B-roll gerado por IA** (paisagem, objeto, ilustração — nunca pessoa real): Adobe Firefly, Picsart ou Figma Weave; pago — avise antes e marque o post como IA.
+- **Emojis como figurinhas**: grátis, já vêm na fonte colorida do sistema.
+- **Vídeos de terceiros**: não. Só a ideia/técnica.
+
+## Narração por IA (`scripts/narrate.py`)
+```
+pip install edge-tts                         # uma vez, no computador que vai gerar
+python3 scripts/narrate.py roteiro.json -o roteiro_narrado.json --voice pt-BR-AntonioNeural --rate +8%
+python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
+```
+- Gera a voz de cada `say`, **ajusta a duração das cenas à fala** e grava o tempo exato de cada palavra
+  (legenda sincronizada, sem atravessar troca de cena). A música (`music`) abaixa sozinha quando a voz entra.
+- Vozes pt-BR: `pt-BR-AntonioNeural`, `pt-BR-FranciscaNeural`, `pt-BR-ThalitaMultilingualNeural`.
+- Gravação própria do vereador: `--audio voz.mp3` (cenas proporcionais ao texto; para legenda exata, transcreva
+  com `picsart_media_transcribe` e use `captions.srt`).
+- Sem internet: `--engine test` gera silêncio com tempos estimados, só para conferir o ritmo.
+- Voz sintética nunca imita pessoa real; post com voz de IA vai marcado como IA (`isAiGenerated`).
+- Como as durações mudam, mantenha os `at` dos elementos dentro de ~70% da duração da fala.
+
 ## Catálogo de elementos
 | `type` | Campos | Uso |
 |---|---|---|
@@ -68,8 +116,28 @@ Exemplo completo: `examples/explainer/01_caminho_da_demanda.json` (30 s, todos o
 | `reticle` | `box [x,y,w,h]`, `label` | mira de destaque sobre parte da imagem |
 | `arrow` | `from [x,y]`, `to [x,y]` | seta apontando algo |
 
+| `video` | `src` (mp4/mov), `style` (`card`, `circle`, `polaroid`, `full`), `w`, `h`, `start`, `speed`, `loop`, `audio`, `volume`, `label`, `angle` | vídeo dentro do vídeo (B-roll, registro) |
+| `phone` | `src` (foto ou vídeo) ou `post{...}`, `w`, `start`, `audio` | celular mostrando o vídeo/publicação |
+| `collage` | `items[]` (caminhos ou `{src, style, label, angle, ratio}`; vídeo também), `step`, `style`, `tape`, `w`, `layout` | colagem com fita adesiva, 1–6 peças |
+| `sticker` | `emoji` ou `src` (PNG) ou `text` + `color`/`text_color`, `size`, `angle`, `wiggle`, `outline` | figurinha com contorno branco que balança |
+| `scribble` | `kind` (`circle`, `underline`, `box`, `x`, `check`, `arrow`), `box [x,y,w,h]` (arrow: `[x0,y0,x1,y1]`), `color`, `width`, `dur` | rabisco de caneta desenhado na hora |
+| `post` | `style` `post` (`name`, `verified`, `sub`, `avatar`, `image`, `ratio`, `text`, `likes`, `comments`) ou `news` (`source`, `text`, `highlight`, `image`, `date`, `color`) | card de publicação / manchete — só conteúdo real |
+| `pins` | `pins[{x,y,label,color}]`, `step` | pinos de mapa caindo com onda |
+| `calendar` | `month` (1–12 ou texto), `day`, `caption`, `color`, `w` | folhinha de calendário |
+| `icons` | `items[{emoji ou src, label}]`, `cols`, `size`, `step` | grade de figurinhas com rótulo |
+| `ring` | `value` (%), `label`, `size`, `dur` | anel de porcentagem |
+| `text` + `"typing": true` | `cps` | texto sendo digitado com cursor |
+
+### Câmera, fundos e acabamento (por cena / globais)
+- `"camera": [{"t":0,"zoom":1},{"t":3,"zoom":1.3,"x":0.3,"y":0.4}]` — aproximação suave para um ponto.
+- `"punch": [1.2, 2.5]` — zoom seco nas batidas da fala.
+- `bg.style`: `paper` (papel creme com meio-tom, use texto escuro com `"stroke": 0`), `neon` (preto com luzes se movendo, `colors`), `gradient` (`colors`).
+- `bg.video` aceita `start`, `speed`, `blur`, `dim`, `audio`, `volume`.
+- Global `"grain": true` — granulação de filme por cima de tudo.
+- Transições extras: `iris` (círculo abrindo), `swipe_up` (como rolar o feed), `zoom_in` (cena nova cresce do centro).
+
 Sons automáticos: `pop` em cada entrada, `stamp` no carimbo, `tick` no contador, `type` na digitação,
-`whoosh`/`glitch` nas transições. Desligue com `"sfx": false`.
+`whoosh`/`glitch` nas transições, `scribble` (caneta) nos rabiscos. Desligue com `"sfx": false`.
 
 ## Receitas rápidas
 - **Verdade × boato (mandato):** `scoreboard` no topo → por rodada: `title` com a frase + `image` (print oficial) + `stamp` VERDADE/BOATO → `pill` com a fonte.

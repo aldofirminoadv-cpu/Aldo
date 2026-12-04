@@ -1,0 +1,378 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "theme": {
+    "bg": "#0A1A3F",
+    "panel": "#12244F",
+    "accent": "#FACC15",
+    "alert": "#E23B2A",
+    "muted": "#7C8DB5",
+    "ink": "#0A1A3F"
+  },
+  "captions": {
+    "chunk": 4,
+    "y": 0.8,
+    "size": 62
+  },
+  "progress_bar": true,
+  "grain": true,
+  "scenes": [
+    {
+      "duration": 3.8,
+      "bg": {
+        "video": "../verao-lixo/01_praia.mp4",
+        "blur": 14,
+        "dim": 0.55
+      },
+      "punch": [
+        1.3
+      ],
+      "say": "O verão chegou em Mata de São João. E com ele, o lixo na praia.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "O verão chegou em Mata",
+          "size": 92,
+          "highlight": [
+            "verão"
+          ],
+          "y": 0.1
+        },
+        {
+          "type": "collage",
+          "at": 0.2,
+          "items": [
+            "assets/litoral.png",
+            "assets/sede.png",
+            "assets/rural.png"
+          ]
+        },
+        {
+          "type": "sticker",
+          "emoji": "🏖️",
+          "size": 190,
+          "x": 0.82,
+          "y": 0.24,
+          "at": 0.9
+        },
+        {
+          "type": "sticker",
+          "text": "Alerta",
+          "color": "alert",
+          "text_color": "#FFFFFF",
+          "size": 170,
+          "angle": -10,
+          "x": 0.24,
+          "y": 0.68,
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "duration": 4.2,
+      "transition": "whip",
+      "bg": {
+        "style": "paper"
+      },
+      "say": "Uma garrafa plástica pode levar 450 anos para se decompor.",
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🧴",
+          "size": 230,
+          "x": 0.5,
+          "y": 0.2,
+          "angle": 8
+        },
+        {
+          "type": "counter",
+          "from": 0,
+          "to": 450,
+          "suffix": " anos",
+          "color": "alert",
+          "dur": 1.5,
+          "y": 0.42,
+          "at": 0.3
+        },
+        {
+          "type": "scribble",
+          "kind": "underline",
+          "box": [
+            0.14,
+            0.41,
+            0.72,
+            0.04
+          ],
+          "color": "#0A1A3F",
+          "at": 1.9
+        },
+        {
+          "type": "text",
+          "text": "para uma garrafa plástica se decompor",
+          "size": 50,
+          "y": 0.53,
+          "at": 1.0,
+          "color": "#0A1A3F",
+          "stroke": 0,
+          "font": "head",
+          "typing": true,
+          "cps": 30
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: NOAA (EUA)",
+          "y": 0.62,
+          "at": 2.2,
+          "bg": "#0A1A3F"
+        }
+      ]
+    },
+    {
+      "duration": 4.6,
+      "transition": "swipe_up",
+      "bg": {
+        "grid": true
+      },
+      "say": "Leve sua sacola, separe o reciclável e não deixe nada na areia.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "3 atitudes que salvam a praia",
+          "size": 84,
+          "highlight": [
+            "salvam"
+          ],
+          "y": 0.15
+        },
+        {
+          "type": "icons",
+          "at": 0.4,
+          "step": 0.5,
+          "y": 0.47,
+          "items": [
+            {
+              "emoji": "🛍️",
+              "label": "Leve sacola"
+            },
+            {
+              "emoji": "♻️",
+              "label": "Separe"
+            },
+            {
+              "emoji": "🚯",
+              "label": "Nada na areia"
+            }
+          ]
+        },
+        {
+          "type": "scribble",
+          "kind": "circle",
+          "box": [
+            0.38,
+            0.41,
+            0.24,
+            0.13
+          ],
+          "color": "accent",
+          "at": 2.4,
+          "dur": 0.6
+        }
+      ]
+    },
+    {
+      "duration": 4.6,
+      "transition": "iris",
+      "bg": {
+        "style": "neon",
+        "colors": [
+          "accent",
+          "#2563EB",
+          "#06B6D4"
+        ]
+      },
+      "camera": [
+        {
+          "t": 0,
+          "zoom": 1.0
+        },
+        {
+          "t": 4.6,
+          "zoom": 1.1,
+          "y": 0.45
+        }
+      ],
+      "say": "A chuva leva o lixo da rua para o bueiro. E do bueiro para o mar.",
+      "elements": [
+        {
+          "type": "phone",
+          "src": "../verao-lixo/02_chuva_bueiro.mp4",
+          "w": 0.5,
+          "x": 0.5,
+          "y": 0.45
+        },
+        {
+          "type": "sticker",
+          "text": "Assista",
+          "size": 150,
+          "angle": 12,
+          "x": 0.8,
+          "y": 0.13,
+          "at": 0.8
+        },
+        {
+          "type": "scribble",
+          "kind": "arrow",
+          "box": [
+            0.84,
+            0.18,
+            0.74,
+            0.3
+          ],
+          "color": "accent",
+          "at": 1.2
+        },
+        {
+          "type": "sticker",
+          "emoji": "🌧️",
+          "size": 170,
+          "x": 0.16,
+          "y": 0.6,
+          "at": 1.6
+        }
+      ]
+    },
+    {
+      "duration": 4.4,
+      "transition": "whip",
+      "bg": {
+        "image": "assets/litoral.png",
+        "blur": 4,
+        "dim": 0.35
+      },
+      "say": "Praia do Forte, Imbassaí, Sauípe. Tudo isso é Mata de São João.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Nossas praias",
+          "size": 100,
+          "highlight": [
+            "praias"
+          ],
+          "y": 0.1
+        },
+        {
+          "type": "pins",
+          "at": 0.3,
+          "step": 0.7,
+          "pins": [
+            {
+              "x": 0.3,
+              "y": 0.36,
+              "label": "Praia do Forte"
+            },
+            {
+              "x": 0.68,
+              "y": 0.48,
+              "label": "Imbassaí"
+            },
+            {
+              "x": 0.4,
+              "y": 0.62,
+              "label": "Sauípe"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 4.4,
+      "transition": "zoom_in",
+      "bg": {
+        "style": "gradient",
+        "colors": [
+          "#0A1A3F",
+          "#1E40AF"
+        ]
+      },
+      "say": "Faça a sua parte e marque quem precisa ver isso.",
+      "elements": [
+        {
+          "type": "post",
+          "name": "Aldo Bolinha",
+          "verified": true,
+          "sub": "Mata de São João, BA",
+          "image": "assets/litoral.png",
+          "ratio": 0.62,
+          "text": "Praia limpa é responsabilidade de todos nós.",
+          "y": 0.42,
+          "w": 0.8
+        },
+        {
+          "type": "sticker",
+          "emoji": "💙",
+          "size": 170,
+          "x": 0.85,
+          "y": 0.18,
+          "at": 0.7
+        },
+        {
+          "type": "scribble",
+          "kind": "underline",
+          "box": [
+            0.16,
+            0.6,
+            0.68,
+            0.02
+          ],
+          "color": "accent",
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "duration": 3.8,
+      "transition": "flash",
+      "bg": {
+        "grid": true
+      },
+      "punch": [
+        0.3,
+        2.2
+      ],
+      "say": "Comenta PRAIA LIMPA e segue para mais.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Bora deixar a praia limpa?",
+          "size": 92,
+          "highlight": [
+            "limpa"
+          ],
+          "y": 0.22
+        },
+        {
+          "type": "comment",
+          "keyword": "PRAIA LIMPA",
+          "avatar": "VC",
+          "at": 0.5,
+          "y": 0.45
+        },
+        {
+          "type": "sticker",
+          "emoji": "👇",
+          "size": 140,
+          "x": 0.5,
+          "y": 0.58,
+          "at": 2.0
+        },
+        {
+          "type": "pill",
+          "text": "Segue @aldobolinha",
+          "at": 2.2,
+          "y": 0.67,
+          "size": 44
+        }
+      ]
+    }
+  ]
+}

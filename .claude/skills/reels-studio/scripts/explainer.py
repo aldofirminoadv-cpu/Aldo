@@ -48,7 +48,7 @@ class Ctx:
         self.th = th
         self.font_head = find_font(th.get("font", "Inter:style=Black"))
         self.font_body = find_font(th.get("font_body", "Inter:style=Bold"))
-        self._fonts, self.cache = {}, {}
+        self._fonts, self.cache, self.readers = {}, {}, []
 
     def c(self, name, a=255):
         return rgba(self.th.get(name, name), a)
@@ -156,9 +156,104 @@ def el_text(ctx, el, et):
     lh = int(size * 1.25)
     img = Image.new("RGBA", (W, lh * len(lines) + 20), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
+    left = len(" ".join(lines)) if not el.get("typing") else int(et * float(el.get("cps", 22)))
     for i, line in enumerate(lines):
-        d.text(((W - f.getlength(line)) / 2, 6 + i * lh), line, font=f, fill=ctx.c(el.get("color", "text")),
-               stroke_width=4, stroke_fill=(0, 0, 0, 200))
+        x0 = (W - f.getlength(line)) / 2
+        shown = line[:max(0, left)]
+        left -= len(line) + 1
+        d.text((x0, 6 + i * lh), shown, font=f, fill=ctx.c(el.get("color", "text")),
+               stroke_width=int(el.get("stroke", 4)), stroke_fill=(0, 0, 0, 200))
+        if el.get("typing") and 0 <= left + len(line) + 1 <= len(line) and int(et * 3) % 2 == 0:
+            cx = x0 + f.getlength(shown) + 4
+            d.rectangle((cx, 10 + i * lh, cx + 6, 6 + i * lh + size), fill=ctx.c("accent"))
+    return img
+
+
+def el_pill(ctx, el, et):
+    size = int(el.get("size", 34))
+    f = ctx.font(size, "body")
+    t = no_emoji(el["text"].upper() if el.get("upper", True) else el["text"])
+    tw = f.getlength(t)
+    pad = int(size * 0.7)
+    w, h = int(tw + pad * 2 + (size if el.get("dot", True) else 0)), int(size * 1.9)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=ctx.c(el.get("bg", "panel"), 235),
+                        outline=ctx.c(el.get("border", "muted"), 120), width=2)
+    x = pad
+    if el.get("dot", True):
+        d.ellipse((x, h / 2 - size * 0.22, x + size * 0.44, h / 2 + size * 0.22), fill=ctx.c(el.get("color", "accent")))
+        x += size
+    d.text((x, (h - size) / 2 - size * 0.08), t, font=f, fill=ctx.c("text"))
+    return img
+
+
+def el_stamp(ctx, el, et):
+    key = ("stamp", el["text"], el.get("color", "alert"))
+    if key not in ctx.cache:
+        size = int(el.get("size", 96))
+        f = ctx.font(size)
+        t = el["text"].upper()
+        tw = f.getlength(t)
+        w, h = int(tw + size * 0.9), int(size * 1.7)
+        col = ctx.c(el.get("color", "alert"))
+        img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        d.rounded_rectangle((4, 4, w - 5, h - 5), 14, outline=col, width=10)
+        d.rounded_rectangle((20, 20, w - 21, h - 21), 8, outline=col, width=4)
+        d.text(((w - tw) / 2, (h - size) / 2 - size * 0.1), t, font=f, fill=col)
+        rnd = np.random.default_rng(len(t))
+        a = np.array(img)
+        holes = rnd.random(a.shape[:2]) < 0.12          # textura gasta de carimbo
+        a[..., 3] = np.where(holes, a[..., 3] // 3, a[..., 3])
+        img = Image.fromarray(a).rotate(float(el.get("angle", -12)), expand=True, resample=Image.BICUBIC)
+        ctx.cache[key] = img
+    return ctx.cache[key]
+
+
+def el_image(ctx, el, et):
+    style = el.get("style", "card")
+    wpx = int(W * float(el.get("w", 0.8)))
+    src = ctx.image(el["src"])
+    key = ("image", el["src"], style, wpx, el.get("h"))
+    if style == "cutout":
+        if key not in ctx.cache:
+            s = wpx / src.width
+            im = src.resize((wpx, int(src.height * s)), Image.LANCZOS)
+            pad = 24
+            canvas = Image.new("RGBA", (im.width + pad * 2, im.height + pad * 2), (0, 0, 0, 0))
+            canvas.alpha_composite(im, (pad, pad))
+            border = canvas.getchannel("A").filter(ImageFilter.MaxFilter(19))
+            sticker = Image.new("RGBA", canvas.size, (255, 255, 255, 0))
+            sticker.putalpha(border)
+            sticker.alpha_composite(canvas)
+            ctx.cache[key] = shadowed(sticker, 14, (0, 10), 140)
+        return ctx.cache[key]
+    hpx = int(H * float(el["h"])) if el.get("h") else int(wpx * src.height / src.width)
+    z = 1.0 + 0.08 * clamp(et / max(1.0, float(el.get("kb_time", 4))))  # zoom lento dentro do quadro
+    big = cover(src.convert("RGB"), int(wpx * z), int(hpx * z))
+    x, y = (big.width - wpx) // 2, (big.height - hpx) // 2
+    im = big.crop((x, y, x + wpx, y + hpx)).convert("RGBA")
+    return decorate(ctx, im, style, el, et)
+
+
+def el_text(ctx, el, et):
+    size = int(el.get("size", 52))
+    f = ctx.font(size, el.get("font", "body"))
+    lines = wrap(f, el["text"], W * float(el.get("w", 0.84)))  # wrap() já remove emoji
+    lh = int(size * 1.25)
+    img = Image.new("RGBA", (W, lh * len(lines) + 20), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    left = len(" ".join(lines)) if not el.get("typing") else int(et * float(el.get("cps", 22)))
+    for i, line in enumerate(lines):
+        x0 = (W - f.getlength(line)) / 2
+        shown = line[:max(0, left)]
+        left -= len(line) + 1
+        d.text((x0, 6 + i * lh), shown, font=f, fill=ctx.c(el.get("color", "text")),
+               stroke_width=int(el.get("stroke", 4)), stroke_fill=(0, 0, 0, 200))
+        if el.get("typing") and 0 <= left + len(line) + 1 <= len(line) and int(et * 3) % 2 == 0:
+            cx = x0 + f.getlength(shown) + 4
+            d.rectangle((cx, 10 + i * lh, cx + 6, 6 + i * lh + size), fill=ctx.c("accent"))
     return img
 
 
@@ -714,18 +809,532 @@ def el_arrow(ctx, el, et):
     return out
 
 
+# =================================================================== kit de montagem (colagem, figurinhas, vídeo...)
+EMOJI_FONT = next((p for p in ("/usr/share/fonts/truetype/noto/NotoColorEmoji.ttf",
+                               "/System/Library/Fonts/Apple Color Emoji.ttc",
+                               "C:/Windows/Fonts/seguiemj.ttf") if os.path.exists(p)), None)
+
+
+def shadow_cached(ctx, img, key, radius=16, offset=(0, 12), alpha=150):
+    """Sombra suave calculada uma vez por formato (vídeo em cartão não precisa recalcular a cada quadro)."""
+    pad = radius * 3
+    k = ("shadow", key, img.size, radius)
+    if k not in ctx.cache:
+        sh = Image.new("RGBA", (img.width + pad * 2, img.height + pad * 2), (0, 0, 0, 0))
+        a = img.getchannel("A").point(lambda v: v * alpha // 255)
+        sh.paste(Image.new("RGBA", img.size, (0, 0, 0, 255)), (pad + offset[0], pad + offset[1]), a)
+        ctx.cache[k] = sh.filter(ImageFilter.GaussianBlur(radius))
+    out = ctx.cache[k].copy()
+    out.alpha_composite(img, (pad, pad))
+    return out
+
+
+def decorate(ctx, im, style, el, et):
+    """Moldura de mídia: card (borda + cantos), circle, polaroid, full (sem moldura), com etiqueta opcional."""
+    im = im.convert("RGBA")
+    r = 0 if style == "full" else int(el.get("radius", 30))
+    mk = ("mask", im.size, style, r)
+    if mk not in ctx.cache:
+        if style == "circle":
+            m = Image.new("L", im.size, 0)
+            ImageDraw.Draw(m).ellipse((0, 0, im.width - 1, im.height - 1), fill=255)
+        else:
+            m = rounded_mask(im.size, r)
+        ctx.cache[mk] = m
+    im.putalpha(ctx.cache[mk])
+    if style in ("card", "circle", "polaroid"):
+        bw = int(el.get("border_w", 8 if style != "polaroid" else 22))
+        frame = Image.new("RGBA", (im.width + bw * 2, im.height + bw * 2 + (70 if style == "polaroid" else 0)), (0, 0, 0, 0))
+        d = ImageDraw.Draw(frame)
+        if style == "circle":
+            d.ellipse((0, 0, frame.width - 1, frame.height - 1), fill=ctx.c(el.get("border", "text")))
+        else:
+            d.rounded_rectangle((0, 0, frame.width - 1, frame.height - 1), r + bw, fill=ctx.c(el.get("border", "text")))
+        frame.alpha_composite(im, (bw, bw))
+        if style == "polaroid" and el.get("label"):
+            f = ctx.font(40, "body")
+            d.text(((frame.width - f.getlength(el["label"])) / 2, im.height + bw + 12), el["label"], font=f, fill=(20, 20, 20, 255))
+        im = frame
+    out = shadow_cached(ctx, im, ("deco", style)) if style != "full" else im
+    if el.get("label") and style != "polaroid":
+        tag = el_pill(ctx, {"text": el["label"], "size": 32, "color": el.get("label_color", "accent")}, et)
+        canvas = Image.new("RGBA", (max(out.width, tag.width), out.height + tag.height // 2), (0, 0, 0, 0))
+        canvas.alpha_composite(out, ((canvas.width - out.width) // 2, 0))
+        canvas.alpha_composite(tag, ((canvas.width - tag.width) // 2, out.height - tag.height // 2 - 30))
+        out = canvas
+    if el.get("angle"):
+        out = out.rotate(float(el["angle"]), expand=True, resample=Image.BICUBIC)
+    return out
+
+
+class ClipReader:
+    """Lê um vídeo já no tamanho do quadro (cartão, celular, tela cheia), em sequência, com início e velocidade."""
+    def __init__(self, path, fps, w, h, start=0.0, speed=1.0, loop=True):
+        self.w, self.h = w, h
+        vf = f"setpts=PTS/{speed},fps={fps},scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h}"
+        cmd = ["ffmpeg", "-loglevel", "error"] + (["-stream_loop", "-1"] if loop else []) + \
+              ["-ss", f"{start:.3f}", "-i", path, "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.idx, self.last = -1, Image.new("RGB", (w, h))
+
+    def get(self, idx):
+        while self.idx < idx:
+            buf = self.proc.stdout.read(self.w * self.h * 3)
+            if len(buf) < self.w * self.h * 3:
+                break
+            self.last = Image.frombytes("RGB", (self.w, self.h), buf)
+            self.idx += 1
+        return self.last
+
+    def close(self):
+        self.proc.kill()
+
+
+def media_frame(ctx, el, w, h, et, key="src"):
+    """Imagem ou quadro de vídeo no tamanho w×h (vídeo: .mp4/.mov/.webm/.mkv)."""
+    src = el[key]
+    w, h = int(w) // 2 * 2, int(h) // 2 * 2
+    if src.lower().endswith((".mp4", ".mov", ".webm", ".mkv", ".m4v")):
+        k = ("clip", id(el), key, w, h)
+        if k not in ctx.cache:
+            ctx.cache[k] = ClipReader(ctx.path(src), ctx.fps, w, h, float(el.get("start", 0)),
+                                      float(el.get("speed", 1)), el.get("loop", True))
+            ctx.readers.append(ctx.cache[k])
+        return ctx.cache[k].get(int(max(0, et) * ctx.fps)).copy()
+    z = 1.0 + 0.08 * clamp(et / max(1.0, float(el.get("kb_time", 4))))
+    big = cover(ctx.image(src).convert("RGB"), int(w * z), int(h * z))
+    x, y = (big.width - w) // 2, (big.height - h) // 2
+    return big.crop((x, y, x + w, y + h))
+
+
+def media_aspect(ctx, src):
+    k = ("aspect", src)
+    if k not in ctx.cache:
+        if src.lower().endswith((".mp4", ".mov", ".webm", ".mkv", ".m4v")):
+            info = probe(ctx.path(src))
+            ctx.cache[k] = info["height"] / max(1, info["width"])
+        else:
+            im = ctx.image(src)
+            ctx.cache[k] = im.height / im.width
+    return ctx.cache[k]
+
+
+def el_video(ctx, el, et):
+    """Vídeo dentro do vídeo: B-roll em cartão, círculo, polaroid ou tela cheia (style full)."""
+    style = el.get("style", "card")
+    wpx = int(W * float(el.get("w", 0.8)))
+    hpx = int(H * float(el["h"])) if el.get("h") else int(wpx * media_aspect(ctx, el["src"]))
+    wpx, hpx = wpx // 2 * 2, hpx // 2 * 2
+    if style == "full":
+        wpx, hpx = W, H
+    return decorate(ctx, media_frame(ctx, el, wpx, hpx, et), style, el, et)
+
+
+def emoji_img(ctx, ch, size):
+    k = ("emoji", ch, size)
+    if k not in ctx.cache:
+        if not EMOJI_FONT:
+            ctx.cache[k] = None
+        else:
+            f = ImageFont.truetype(EMOJI_FONT, 109)
+            im = Image.new("RGBA", (160, 160), (0, 0, 0, 0))
+            ImageDraw.Draw(im).text((80, 80), ch, font=f, embedded_color=True, anchor="mm")
+            bb = im.getbbox() or (0, 0, 160, 160)
+            im = im.crop(bb)
+            s = size / max(im.size)
+            ctx.cache[k] = im.resize((max(1, int(im.width * s)), max(1, int(im.height * s))), Image.LANCZOS)
+    return ctx.cache[k]
+
+
+def die_cut(img, border=14, color=(255, 255, 255, 255)):
+    """Contorno branco de adesivo em volta do recorte."""
+    pad = border + 4
+    canvas = Image.new("RGBA", (img.width + pad * 2, img.height + pad * 2), (0, 0, 0, 0))
+    canvas.alpha_composite(img, (pad, pad))
+    a = canvas.getchannel("A").point(lambda v: 255 if v > 40 else 0).filter(ImageFilter.MaxFilter(border * 2 + 1))
+    out = Image.new("RGBA", canvas.size, color)
+    out.putalpha(a.filter(ImageFilter.GaussianBlur(1)))
+    out.alpha_composite(canvas)
+    return out
+
+
+def el_sticker(ctx, el, et):
+    """Figurinha: emoji ("emoji"), PNG recortado ("src") ou palavra ("text"), com contorno branco e balanço."""
+    size = int(el.get("size", 200))
+    k = ("sticker", el.get("emoji"), el.get("src"), el.get("text"), size, el.get("color"))
+    if k not in ctx.cache:
+        if el.get("emoji"):
+            base = emoji_img(ctx, el["emoji"], size)
+            if base is None:   # sem fonte de emoji: vira palavra
+                base = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+        elif el.get("src"):
+            im = ctx.image(el["src"])
+            sc = size / max(im.size)
+            base = im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.LANCZOS)
+        else:
+            f = ctx.font(int(size * 0.42))
+            t = no_emoji(el["text"]).upper()
+            tw = f.getlength(t)
+            base = Image.new("RGBA", (int(tw + size * 0.5), int(size * 0.7)), (0, 0, 0, 0))
+            d = ImageDraw.Draw(base)
+            d.rounded_rectangle((0, 0, base.width - 1, base.height - 1), int(size * 0.16), fill=ctx.c(el.get("color", "accent")))
+            bb = d.textbbox((0, 0), t, font=f)
+            d.text(((base.width - (bb[2] - bb[0])) / 2 - bb[0], (base.height - (bb[3] - bb[1])) / 2 - bb[1]), t, font=f,
+                   fill=ctx.c(el.get("text_color", "ink")))
+        st = die_cut(base, int(el.get("border", max(6, size // 14)))) if el.get("outline", True) else base
+        ctx.cache[k] = shadow_cached(ctx, st, ("sticker", k), 10, (0, 8), 120)
+    img = ctx.cache[k]
+    ang = float(el.get("angle", 0))
+    if el.get("wiggle", True):
+        ang += 5 * math.sin(et * 3.2 + size)
+    return img.rotate(ang, expand=True, resample=Image.BICUBIC) if abs(ang) > 0.3 else img
+
+
+COLLAGE_LAYOUTS = {
+    1: [(0.5, 0.45, -3)],
+    2: [(0.36, 0.38, -7), (0.64, 0.56, 6)],
+    3: [(0.33, 0.34, -8), (0.68, 0.45, 7), (0.4, 0.6, -3)],
+    4: [(0.3, 0.3, -9), (0.7, 0.34, 7), (0.32, 0.58, 5), (0.68, 0.62, -6)],
+    5: [(0.28, 0.28, -9), (0.72, 0.3, 8), (0.5, 0.46, -2), (0.28, 0.64, 6), (0.72, 0.66, -7)],
+    6: [(0.27, 0.27, -8), (0.73, 0.28, 7), (0.3, 0.47, 5), (0.7, 0.49, -6), (0.28, 0.68, -4), (0.72, 0.7, 8)],
+}
+
+
+def el_collage(ctx, el, et):
+    """Colagem: fotos/vídeos espalhados com rotação, fita adesiva e entrada em sequência (tela cheia)."""
+    items = el["items"]
+    n = len(items)
+    step = float(el.get("step", 0.35))
+    lay = el.get("layout") or COLLAGE_LAYOUTS.get(n, COLLAGE_LAYOUTS[6])
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    wpx = int(W * float(el.get("w", 0.52 if n <= 3 else 0.44)))
+    rnd = random.Random(n)
+    for i, it in enumerate(items):
+        t0 = i * step
+        if et < t0:
+            continue
+        it = it if isinstance(it, dict) else {"src": it}
+        cx, cy, ang = lay[i % len(lay)]
+        ang = it.get("angle", ang)
+        style = it.get("style", el.get("style", "polaroid"))
+        hpx = int(wpx * float(it.get("ratio", 0.78))) // 2 * 2
+        wpx = wpx // 2 * 2
+        frame_im = media_frame(ctx, it, wpx, hpx, et - t0)
+        card = decorate(ctx, frame_im, style, {**it, "angle": 0}, et - t0)
+        if el.get("tape", True):
+            d = ImageDraw.Draw(card)
+            tw, th = int(wpx * 0.32), 46
+            tape = Image.new("RGBA", (tw, th), (245, 235, 200, 190))
+            tape = tape.rotate(rnd.uniform(-12, 12), expand=True)
+            card.alpha_composite(tape, ((card.width - tape.width) // 2, max(0, 40 - tape.height // 2)))
+        p = clamp((et - t0) / 0.4)
+        sc = 1.25 - 0.25 * ease_out_back(p)
+        a_rot = ang + (1 - ease_out_cubic(p)) * 18 * (1 if i % 2 else -1)
+        spr = card.rotate(a_rot, expand=True, resample=Image.BICUBIC)
+        if abs(sc - 1) > 0.01:
+            spr = spr.resize((int(spr.width * sc), int(spr.height * sc)), Image.BILINEAR)
+        if p < 1:
+            spr.putalpha(spr.getchannel("A").point(lambda v: int(v * clamp(p * 3))))
+        paste(out, spr, cx * W - spr.width / 2, cy * H - spr.height / 2)
+    return out
+
+
+def scribble_path(kind, box, seed):
+    x, y, w, h = box[0] * W, box[1] * H, box[2] * W, box[3] * H
+    rnd = random.Random(seed)
+    pts = []
+    if kind == "circle":
+        cx, cy, rx, ry = x + w / 2, y + h / 2, w / 2 + 24, h / 2 + 24
+        a0 = rnd.uniform(-2.4, -1.6)
+        for k in range(90):
+            a = a0 + 2 * math.pi * 1.12 * k / 89
+            j = 1 + 0.05 * math.sin(k * 0.3 + seed) + 0.03 * (k / 89)
+            pts.append((cx + rx * j * math.cos(a), cy + ry * j * math.sin(a)))
+    elif kind == "underline":
+        for k in range(40):
+            u = k / 39
+            pts.append((x + w * u, y + h + 14 + 8 * math.sin(u * 7 + seed) + rnd.uniform(-1, 1)))
+    elif kind == "x":
+        pts = [(x, y), (x + w, y + h), None, (x + w, y), (x, y + h)]
+    elif kind == "check":
+        pts = [(x, y + h * 0.55), (x + w * 0.38, y + h), (x + w, y)]
+    elif kind == "box":
+        pts = [(x - 10, y - 6), (x + w + 8, y - 12), (x + w + 14, y + h + 8), (x - 6, y + h + 12), (x - 12, y - 2)]
+    elif kind == "arrow":      # box = [x0, y0, x1, y1] em fração da tela
+        x0, y0, x1, y1 = box[0] * W, box[1] * H, box[2] * W, box[3] * H
+        mx, my = (x0 + x1) / 2 + (y1 - y0) * 0.25, (y0 + y1) / 2 - (x1 - x0) * 0.25
+        for k in range(30):
+            u = k / 29
+            pts.append(((1 - u) ** 2 * x0 + 2 * (1 - u) * u * mx + u * u * x1, (1 - u) ** 2 * y0 + 2 * (1 - u) * u * my + u * u * y1))
+        ang = math.atan2(y1 - pts[-3][1], x1 - pts[-3][0])
+        pts += [None, (x1 - 60 * math.cos(ang - 0.5), y1 - 60 * math.sin(ang - 0.5)), (x1, y1),
+                (x1 - 60 * math.cos(ang + 0.5), y1 - 60 * math.sin(ang + 0.5))]
+    return pts
+
+
+def el_scribble(ctx, el, et):
+    """Rabisco de caneta desenhado na hora: circle, underline, arrow, x, check, box."""
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    pts = scribble_path(el.get("kind", "circle"), el["box"], int(el.get("seed", 3)))
+    total = sum(1 for p in pts if p is not None)
+    n = int(total * clamp(et / float(el.get("dur", 0.45))))
+    col = ctx.c(el.get("color", "alert"))
+    width = int(el.get("width", 12))
+    seg, drawn = [], 0
+    for p in pts + [None]:
+        if p is None or drawn >= n:
+            if len(seg) > 1:
+                d.line(seg, fill=col, width=width, joint="curve")
+                for q in (seg[0], seg[-1]):
+                    d.ellipse((q[0] - width / 2, q[1] - width / 2, q[0] + width / 2, q[1] + width / 2), fill=col)
+            seg = []
+            if drawn >= n:
+                break
+            continue
+        seg.append(p)
+        drawn += 1
+    return out
+
+
+def el_phone(ctx, el, et):
+    """Celular com imagem, vídeo ou publicação na tela."""
+    sw = int(W * float(el.get("w", 0.56))) // 2 * 2
+    sh = int(sw * 2.05) // 2 * 2
+    bez = int(sw * 0.045)
+    k = ("phone", sw)
+    if k not in ctx.cache:
+        body = Image.new("RGBA", (sw + bez * 2, sh + bez * 2), (0, 0, 0, 0))
+        d = ImageDraw.Draw(body)
+        d.rounded_rectangle((0, 0, body.width - 1, body.height - 1), int(sw * 0.16), fill=(18, 18, 22, 255),
+                            outline=(90, 92, 100, 255), width=4)
+        ctx.cache[k] = body
+    body = ctx.cache[k].copy()
+    if el.get("post"):
+        screen = Image.new("RGBA", (sw, sh), (250, 250, 250, 255))
+        post = el_post(ctx, {**el["post"], "w_px": sw - 30, "shadow": False}, et)
+        screen.alpha_composite(post, ((sw - post.width) // 2, max(0, (sh - post.height) // 2)))
+    else:
+        screen = media_frame(ctx, el, sw, sh, et).convert("RGBA")
+    screen.putalpha(rounded_mask((sw, sh), int(sw * 0.12)))
+    body.alpha_composite(screen, (bez, bez))
+    d = ImageDraw.Draw(body)
+    iw = sw * 0.3
+    d.rounded_rectangle((body.width / 2 - iw / 2, bez + 22, body.width / 2 + iw / 2, bez + 22 + sw * 0.075), 30,
+                        fill=(0, 0, 0, 255))
+    return shadow_cached(ctx, body, ("phone",), 22, (0, 18), 170)
+
+
+def el_post(ctx, el, et):
+    """Card de publicação (style post) ou manchete de notícia (style news). Use só conteúdo real, com fonte."""
+    w = int(el.get("w_px") or W * float(el.get("w", 0.84)))
+    style = el.get("style", "post")
+    fb, fs, fh = ctx.font(38, "body"), ctx.font(30, "body"), ctx.font(54)
+    if style == "news":
+        lines = wrap(fh, el["text"], w - 80)
+        img_h = int(w * 0.56) if el.get("image") else 0
+        h = 110 + len(lines) * 66 + img_h + 90
+        card = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+        d = ImageDraw.Draw(card)
+        d.rectangle((0, 0, w, 90), fill=ctx.c(el.get("color", "alert")))
+        d.text((40, 24), no_emoji(el.get("source", "FONTE")).upper(), font=ctx.font(40), fill=(255, 255, 255, 255))
+        y = 110
+        hl = {strip_word(x) for x in el.get("highlight", [])}
+        mp = ease_out_cubic((et - 0.4) / 0.4)
+        for ln in lines:
+            x = 40
+            for wd in ln.split():
+                ww = fh.getlength(wd)
+                if strip_word(wd) in hl and mp > 0:
+                    d.rectangle((x - 4, y + 6, x - 4 + (ww + 8) * mp, y + 62), fill=ctx.c("accent"))
+                d.text((x, y), wd, font=fh, fill=(15, 15, 18, 255))
+                x += ww + fh.getlength(" ")
+            y += 66
+        if img_h:
+            card.alpha_composite(media_frame(ctx, {"src": el["image"]}, w, img_h, et).convert("RGBA"), (0, y + 10))
+            y += img_h + 10
+        d.text((40, y + 24), no_emoji(el.get("date", "")), font=fs, fill=(110, 110, 120, 255))
+    else:
+        lines = wrap(fb, el.get("text", ""), w - 60) if el.get("text") else []
+        img_h = int(w * float(el.get("ratio", 1.0))) if el.get("image") else 0
+        h = 120 + img_h + len(lines) * 50 + 110
+        card = Image.new("RGBA", (w, h), (255, 255, 255, 255))
+        d = ImageDraw.Draw(card)
+        if el.get("avatar"):
+            av = media_frame(ctx, {"src": el["avatar"]}, 76, 76, 0).convert("RGBA")
+            m = Image.new("L", (76, 76), 0)
+            ImageDraw.Draw(m).ellipse((0, 0, 75, 75), fill=255)
+            av.putalpha(m)
+            card.alpha_composite(av, (24, 22))
+        else:
+            d.ellipse((24, 22, 100, 98), fill=ctx.c("accent"))
+            ini = no_emoji(el.get("name", "?"))[:1].upper()
+            d.text((62 - ctx.font(40).getlength(ini) / 2, 34), ini, font=ctx.font(40), fill=ctx.c("ink"))
+        name = no_emoji(el.get("name", ""))
+        d.text((118, 26), name, font=ctx.font(36), fill=(15, 15, 18, 255))
+        if el.get("verified"):
+            vx = 118 + ctx.font(36).getlength(name) + 12
+            d.ellipse((vx, 32, vx + 30, 62), fill=(56, 151, 240, 255))
+            d.line((vx + 8, 47, vx + 13, 53, vx + 22, 40), fill=(255, 255, 255, 255), width=4)
+        d.text((118, 66), no_emoji(el.get("sub", "")), font=fs, fill=(120, 120, 130, 255))
+        y = 120
+        if img_h:
+            card.alpha_composite(media_frame(ctx, {"src": el["image"]}, w, img_h, et).convert("RGBA"), (0, y))
+            y += img_h + 10
+        for ln in lines:
+            d.text((30, y), ln, font=fb, fill=(20, 20, 24, 255))
+            y += 50
+        likes = el.get("likes")
+        if likes is not None:
+            heart_on = et > float(el.get("like_at", 0.8))
+            cx, cy = 50, y + 50
+            col = (237, 73, 86, 255) if heart_on else (40, 40, 45, 255)
+            d.ellipse((cx - 22, cy - 18, cx, cy + 4), fill=col)
+            d.ellipse((cx - 2, cy - 18, cx + 20, cy + 4), fill=col)
+            d.polygon([(cx - 22, cy - 4), (cx + 20, cy - 4), (cx - 1, cy + 24)], fill=col)
+            d.text((cx + 40, y + 30), f"{likes}", font=ctx.font(36), fill=(20, 20, 24, 255))
+            if el.get("comments") is not None:
+                d.text((cx + 220, y + 30), f"{el['comments']} comentários", font=fs, fill=(90, 90, 100, 255))
+    card.putalpha(rounded_mask(card.size, 28))
+    return shadow_cached(ctx, card, ("post", style), 16, (0, 12), 150) if el.get("shadow", True) else card
+
+
+def el_pins(ctx, el, et):
+    """Pinos de mapa caindo com onda, em sequência, com etiqueta (tela cheia)."""
+    out = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(out)
+    step = float(el.get("step", 0.5))
+    for i, pn in enumerate(el["pins"]):
+        t0 = i * step
+        if et < t0:
+            continue
+        lt = et - t0
+        x, y = pn["x"] * W, pn["y"] * H
+        col = ctx.c(pn.get("color", el.get("color", "alert")))
+        for k in range(2):
+            rp = ((lt - k * 0.45) % 1.4) / 1.4 if lt > k * 0.45 else -1
+            if rp >= 0:
+                rr = 20 + rp * 110
+                d.ellipse((x - rr, y - rr * 0.4, x + rr, y + rr * 0.4), outline=col[:3] + (int(200 * (1 - rp)),), width=5)
+        drop = (1 - ease_out_back(clamp(lt / 0.4))) * 160 if lt < 0.4 else 0
+        py = y - drop
+        r = 38
+        d.polygon([(x - r * 0.75, py - r * 1.5), (x + r * 0.75, py - r * 1.5), (x, py)], fill=col)
+        d.ellipse((x - r, py - r * 2.6, x + r, py - r * 0.6), fill=col)
+        d.ellipse((x - r * 0.42, py - r * 2.02, x + r * 0.42, py - r * 1.18), fill=(255, 255, 255, 255))
+        if pn.get("label") and lt > 0.3:
+            tag = el_pill(ctx, {"text": pn["label"], "size": 34, "color": pn.get("color", el.get("color", "alert"))}, lt)
+            lx = min(max(10, x - tag.width / 2), W - tag.width - 10)
+            out.alpha_composite(tag, (int(lx), int(y + 18)))
+    return out
+
+
+MESES = ["JANEIRO", "FEVEREIRO", "MARÇO", "ABRIL", "MAIO", "JUNHO", "JULHO", "AGOSTO", "SETEMBRO", "OUTUBRO",
+         "NOVEMBRO", "DEZEMBRO"]
+
+
+def el_calendar(ctx, el, et):
+    w = int(W * float(el.get("w", 0.5)))
+    h = int(w * 1.05)
+    card = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(card)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), 36, fill=(255, 255, 255, 255))
+    d.rounded_rectangle((0, 0, w - 1, int(h * 0.28)), 36, fill=ctx.c(el.get("color", "alert")))
+    d.rectangle((0, int(h * 0.18), w - 1, int(h * 0.28)), fill=ctx.c(el.get("color", "alert")))
+    for k in range(2):                       # argolas (atrás do nome do mês)
+        cx = w * (0.18 + 0.64 * k)
+        d.rounded_rectangle((cx - 12, -14, cx + 12, 34), 10, fill=(60, 60, 70, 255))
+    m = str(el.get("month", ""))
+    m = MESES[int(m) - 1] if m.isdigit() else m.upper()
+    fm = ctx.font(int(w * 0.11))
+    if fm.getlength(m) > w * 0.86:
+        fm = ctx.font(int(w * 0.11 * w * 0.86 / fm.getlength(m)))
+    d.text(((w - fm.getlength(m)) / 2, h * 0.07), m, font=fm, fill=(255, 255, 255, 255))
+    day = str(el.get("day", ""))
+    fd = ctx.font(int(w * 0.42))
+    bb = d.textbbox((0, 0), day, font=fd)
+    d.text(((w - (bb[2] - bb[0])) / 2 - bb[0], h * 0.36 - bb[1]), day, font=fd, fill=(20, 20, 24, 255))
+    if el.get("caption"):
+        fc = ctx.font(int(w * 0.075), "body")
+        c = no_emoji(el["caption"])
+        d.text(((w - fc.getlength(c)) / 2, h * 0.84), c, font=fc, fill=(100, 100, 110, 255))
+    flip = clamp(et / 0.4)
+    card = shadow_cached(ctx, card, ("cal",), 16, (0, 12), 150)
+    if flip < 1:
+        card = card.resize((card.width, max(1, int(card.height * ease_out_back(flip)))), Image.BILINEAR)
+    return card
+
+
+def el_icons(ctx, el, et):
+    """Grade de figurinhas com legenda (ex.: 🚑 SAMU · 🏫 Escola · 💡 Iluminação)."""
+    items = el["items"]
+    cols = int(el.get("cols", min(3, len(items))))
+    rows = math.ceil(len(items) / cols)
+    cw = W * 0.9 / cols
+    size = int(el.get("size", 170))
+    ch = size + 110
+    out = Image.new("RGBA", (W, int(rows * ch + 20)), (0, 0, 0, 0))
+    step = float(el.get("step", 0.35))
+    f = ctx.font(40)
+    for i, it in enumerate(items):
+        t0 = i * step
+        if et < t0:
+            continue
+        col, row = i % cols, i // cols
+        n_in_row = min(cols, len(items) - row * cols)
+        x0 = (W - n_in_row * cw) / 2 + col * cw + cw / 2
+        st = el_sticker(ctx, {"emoji": it.get("emoji"), "src": it.get("src"), "text": it.get("text_sticker"),
+                              "size": size, "wiggle": True}, et + i)
+        p = ease_out_back(clamp((et - t0) / 0.35))
+        if p < 1:
+            st = st.resize((max(1, int(st.width * p)), max(1, int(st.height * p))), Image.BILINEAR)
+        paste(out, st, x0 - st.width / 2, row * ch + size / 2 + 20 - st.height / 2)
+        lab = no_emoji(it.get("label", "")).upper()
+        if lab and et - t0 > 0.15:
+            ImageDraw.Draw(out).text((x0 - f.getlength(lab) / 2, row * ch + size + 36), lab, font=f,
+                                     fill=ctx.c("text"), stroke_width=4, stroke_fill=(0, 0, 0, 200))
+    return out
+
+
+def el_ring(ctx, el, et):
+    """Anel de porcentagem que enche com contador no meio."""
+    size = int(el.get("size", 420))
+    v = float(el.get("value", 75)) * ease_out_cubic(et / float(el.get("dur", 1.3)))
+    img = Image.new("RGBA", (size, size + 90), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    wd = int(size * 0.1)
+    d.ellipse((wd / 2, wd / 2, size - wd / 2, size - wd / 2), outline=ctx.c("muted", 80), width=wd)
+    if v > 0:
+        d.arc((wd / 2, wd / 2, size - wd / 2, size - wd / 2), -90, -90 + 360 * v / 100, fill=ctx.c(el.get("color", "accent")),
+              width=wd)
+    t = f"{v:.0f}%"
+    f = ctx.font(int(size * 0.26))
+    d.text(((size - f.getlength(t)) / 2, size / 2 - size * 0.17), t, font=f, fill=ctx.c("text"))
+    if el.get("label"):
+        fl = ctx.font(40, "body")
+        lab = no_emoji(el["label"])
+        d.text(((size - fl.getlength(lab)) / 2, size + 20), lab, font=fl, fill=ctx.c("text"))
+    return img
+
+
 RENDER = {"title": el_title, "text": el_text, "pill": el_pill, "stamp": el_stamp, "image": el_image,
           "counter": el_counter, "flow": el_flow, "timeline": el_timeline, "quote": el_quote,
           "comment": el_comment, "chat": el_chat, "checklist": el_checklist, "chart": el_chart,
-          "scoreboard": el_scoreboard, "split": el_split, "reticle": el_reticle, "arrow": el_arrow}
-FULLSCREEN = {"split", "reticle", "arrow"}
+          "scoreboard": el_scoreboard, "split": el_split, "reticle": el_reticle, "arrow": el_arrow,
+          "video": el_video, "sticker": el_sticker, "collage": el_collage, "scribble": el_scribble,
+          "phone": el_phone, "post": el_post, "pins": el_pins, "calendar": el_calendar, "icons": el_icons,
+          "ring": el_ring}
+FULLSCREEN = {"split", "reticle", "arrow", "collage", "scribble", "pins"}
 DEFAULT_ENTER = {"title": "pop", "text": "slide_up", "pill": "slide_up", "stamp": "stamp", "image": "pop",
                  "counter": "pop", "flow": "none", "timeline": "none", "quote": "slide_up", "comment": "slide_up",
                  "chat": "none", "checklist": "none", "chart": "fade", "scoreboard": "slide_down", "split": "none",
-                 "reticle": "none", "arrow": "none"}
+                 "reticle": "none", "arrow": "none", "video": "pop", "sticker": "pop", "collage": "none",
+                 "scribble": "none", "phone": "slide_up", "post": "pop", "pins": "none", "calendar": "none",
+                 "icons": "none", "ring": "pop"}
 DEFAULT_Y = {"title": 0.2, "text": 0.32, "pill": 0.31, "stamp": 0.5, "image": 0.5, "counter": 0.5, "flow": 0.52,
              "timeline": 0.52, "quote": 0.55, "comment": 0.62, "chat": 0.52, "checklist": 0.5, "chart": 0.55,
-             "scoreboard": 0.1}
+             "scoreboard": 0.1, "video": 0.5, "sticker": 0.5, "phone": 0.52, "post": 0.5, "calendar": 0.45,
+             "icons": 0.5, "ring": 0.48}
 
 
 # =================================================================== renderizador
@@ -748,6 +1357,25 @@ class Explainer:
         if cap is False or cap.get("off"):
             return []
         words = []
+        if cap.get("words"):                  # tempos exatos gerados pelo narrate.py
+            with open(self.ctx.path(cap["words"]), encoding="utf-8") as fh:
+                ws = json.load(fh)
+            chunk = int(cap.get("chunk", 4))
+            groups, cur = [], []
+            for w in ws:                      # blocos de até N palavras, sem atravessar a troca de cena
+                if cur and (len(cur) >= chunk or w.get("s") != cur[-1].get("s")):
+                    groups.append(cur)
+                    cur = []
+                cur.append(w)
+            if cur:
+                groups.append(cur)
+            out = []
+            for k, g in enumerate(groups):
+                end = g[-1]["t1"] + 0.25
+                if k + 1 < len(groups):
+                    end = min(end, groups[k + 1][0]["t0"])
+                out += [{"w": w["w"], "t0": w["t0"], "t1": w["t1"], "chunk": k, "end": end} for w in g]
+            return out
         if cap.get("srt"):
             txt = open(self.ctx.path(cap["srt"]), encoding="utf-8-sig").read()
             for blk in re.split(r"\n\s*\n", txt.strip()):
@@ -830,6 +1458,9 @@ class Explainer:
         if isinstance(bg, str):
             bg = {"color": bg}
         img = Image.new("RGBA", (W, H), self.ctx.c(bg.get("color", "bg")))
+        style = bg.get("style")
+        if style:
+            img = self.styled_bg(style, bg, lt)
         if bg.get("image"):
             src = self.ctx.cache.get(("bgimg", bg["image"]))
             if src is None:
@@ -846,9 +1477,9 @@ class Explainer:
             x, y = (src.width - cw) // 2 + int(px), (src.height - ch) // 2
             img = src.crop((x, y, x + cw, y + ch)).resize((W, H), Image.BILINEAR).convert("RGBA")
         elif bg.get("video"):
-            if i not in self.readers:
-                self.readers[i] = VideoReader(self.ctx.path(bg["video"]), self.ctx.fps)
-            img = self.readers[i].get(int(lt * self.ctx.fps)).convert("RGBA")
+            img = media_frame(self.ctx, bg, W, H, lt, key="video").convert("RGBA")
+            if bg.get("blur"):
+                img = img.filter(ImageFilter.GaussianBlur(int(bg["blur"])))
         if bg.get("image") or bg.get("video"):
             dim = float(bg.get("dim", 0.45))
             key = ("vignette", dim)
@@ -871,6 +1502,86 @@ class Explainer:
                     gd.line((0, y, W, y), fill=(255, 255, 255, 30 if y % 270 else 55), width=2)
                 self.ctx.cache[key] = g
             img.alpha_composite(self.ctx.cache[key])
+        return img
+
+    def styled_bg(self, style, bg, lt):
+        k = ("bgstyle", style, str(bg.get("colors")))
+        if style == "paper":                      # papel creme com meio-tom (estilo retrô/editorial)
+            if k not in self.ctx.cache:
+                base = np.full((H, W, 3), hex_to_rgb(bg.get("color", "#E9E2CF")), np.float32)
+                base += np.random.default_rng(1).normal(0, 7, (H, W, 1))
+                im = Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).convert("RGBA")
+                d = ImageDraw.Draw(im)
+                for yy in range(0, 520, 26):
+                    for xx in range(0, 520, 26):
+                        r = max(0, 9 - (xx + yy) / 70)
+                        if r > 0.5:
+                            d.ellipse((W - xx - r, yy - r, W - xx + r, yy + r), fill=(30, 30, 30, 70))
+                            d.ellipse((xx - r, H - yy - r, xx + r, H - yy + r), fill=(30, 30, 30, 70))
+                self.ctx.cache[k] = im
+            return self.ctx.cache[k].copy()
+        if style == "neon":                       # preto com orbes de luz se movendo
+            img = Image.new("RGBA", (W, H), self.ctx.c(bg.get("color", "#05060A")))
+            if k not in self.ctx.cache:
+                orb = Image.new("L", (700, 700), 0)
+                ImageDraw.Draw(orb).ellipse((150, 150, 550, 550), fill=255)
+                self.ctx.cache[k] = orb.filter(ImageFilter.GaussianBlur(110))
+            orb = self.ctx.cache[k]
+            cols = bg.get("colors", ["accent", "#7C3AED", "#06B6D4"])
+            for n, c in enumerate(cols):
+                cx = W * (0.5 + 0.38 * math.sin(lt * 0.5 + n * 2.1))
+                cy = H * (0.5 + 0.35 * math.cos(lt * 0.4 + n * 1.7))
+                layer = Image.new("RGBA", orb.size, self.ctx.c(c))
+                layer.putalpha(orb.point(lambda v: int(v * 0.55)))
+                paste(img, layer, cx - 350, cy - 350)
+            return img
+        # gradient
+        c1, c2 = bg.get("colors", ["bg", "panel"])
+        if k not in self.ctx.cache:
+            a, b = np.array(self.ctx.c(c1)[:3], np.float32), np.array(self.ctx.c(c2)[:3], np.float32)
+            t = np.linspace(0, 1, H)[:, None, None]
+            arr = (a * (1 - t) + b * t).repeat(W, axis=1).astype(np.uint8)
+            self.ctx.cache[k] = Image.fromarray(arr).convert("RGBA")
+        return self.ctx.cache[k].copy()
+
+    def camera(self, sc, img, lt):
+        """Movimento de câmera na cena: "camera" (keyframes de zoom/posição) e "punch" (zoom seco em batidas)."""
+        z, cx, cy = 1.0, 0.5, 0.5
+        keys = sc.get("camera")
+        if keys:
+            keys = sorted(keys, key=lambda k: k["t"])
+            if lt <= keys[0]["t"]:
+                kf = keys[0]
+                z, cx, cy = kf.get("zoom", 1), kf.get("x", 0.5), kf.get("y", 0.5)
+            else:
+                kf = keys[-1]
+                z, cx, cy = kf.get("zoom", 1), kf.get("x", 0.5), kf.get("y", 0.5)
+                for a, b in zip(keys, keys[1:]):
+                    if a["t"] <= lt <= b["t"]:
+                        e = ease_in_out((lt - a["t"]) / max(0.01, b["t"] - a["t"]))
+                        z = a.get("zoom", 1) + (b.get("zoom", 1) - a.get("zoom", 1)) * e
+                        cx = a.get("x", 0.5) + (b.get("x", 0.5) - a.get("x", 0.5)) * e
+                        cy = a.get("y", 0.5) + (b.get("y", 0.5) - a.get("y", 0.5)) * e
+                        break
+        for pt in sc.get("punch", []):
+            if 0 <= lt - pt < 0.35:
+                z *= 1 + 0.09 * (1 - ease_out_cubic((lt - pt) / 0.35))
+        if abs(z - 1) < 0.002:
+            return img
+        cw, ch = W / z, H / z
+        x0 = min(max(0, cx * W - cw / 2), W - cw)
+        y0 = min(max(0, cy * H - ch / 2), H - ch)
+        return img.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + cw, y0 + ch))
+
+    def grain(self, img, t):
+        k = ("grain", int(t * self.ctx.fps) % 4)
+        if k not in self.ctx.cache:
+            n = np.random.default_rng(k[1]).integers(0, 255, (H // 2, W // 2), dtype=np.uint8)
+            g = Image.fromarray(n, "L").resize((W, H))
+            layer = Image.new("RGBA", (W, H), (128, 128, 128, 0))
+            layer.putalpha(g.point(lambda v: int(abs(v - 128) * 0.22)))
+            self.ctx.cache[k] = layer
+        img.alpha_composite(self.ctx.cache[k])
         return img
 
     # ---------- composição de uma cena
@@ -935,7 +1646,7 @@ class Explainer:
                 shake = max(shake, (1 - et / 0.35) * 18)
         if shake:
             img = ImageChops.offset(img, int(math.sin(lt * 120) * shake), int(math.cos(lt * 95) * shake))
-        return img
+        return self.camera(sc, img, lt)
 
     def scene_end(self, i):
         if i not in self.end_cache:
@@ -945,7 +1656,8 @@ class Explainer:
     def transition(self, i, lt, cur):
         tr = self.scenes[i].get("transition", "cut")
         td = float(self.scenes[i].get("transition_duration", {"whip": 0.3, "flash": 0.25, "glitch": 0.3,
-                                                                  "slide": 0.35, "fade": 0.35}.get(tr, 0)))
+                                                                  "slide": 0.35, "fade": 0.35, "iris": 0.45,
+                                                                  "swipe_up": 0.35, "zoom_in": 0.35}.get(tr, 0)))
         if i == 0 or tr == "cut" or lt >= td:
             return cur
         p = lt / td
@@ -989,6 +1701,25 @@ class Explainer:
             return out
         if tr == "fade":
             return Image.blend(prev, cur, ease_in_out(p))
+        if tr == "iris":                        # círculo que abre revelando a cena nova
+            r = ease_in_out(p) * math.hypot(W, H) / 2
+            m = Image.new("L", (W, H), 0)
+            ImageDraw.Draw(m).ellipse((W / 2 - r, H / 2 - r, W / 2 + r, H / 2 + r), fill=255)
+            prev.paste(cur, (0, 0), m)
+            return prev
+        if tr == "swipe_up":                    # como passar o feed para cima
+            e = ease_in_out(p)
+            out = Image.new("RGBA", (W, H), (0, 0, 0, 255))
+            paste(out, prev, 0, -int(e * H))
+            paste(out, cur, 0, int((1 - e) * H))
+            return out
+        if tr == "zoom_in":                     # cena nova cresce do centro sobre a anterior
+            e = ease_out_cubic(p)
+            sc_ = 0.4 + 0.6 * e
+            small = cur.resize((int(W * sc_), int(H * sc_)), Image.BILINEAR)
+            prev.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 0, int(160 * e))))
+            paste(prev, small, (W - small.width) / 2, (H - small.height) / 2)
+            return prev
         return cur
 
     def frame(self, t):
@@ -1000,6 +1731,8 @@ class Explainer:
         lt = t - self.starts[i]
         img = self.render_scene(i, lt)
         img = self.transition(i, lt, img)
+        if self.s.get("grain"):
+            img = self.grain(img, t)
         if self.scenes[i].get("captions", True):
             self.draw_captions(img, t)
         d = ImageDraw.Draw(img)
@@ -1039,12 +1772,22 @@ class Explainer:
                     ev += [("pop", t + k * float(el.get("step", 1.0)) + 0.45, 0.15) for k in range(len(el["messages"]))]
                 elif ty in ("title", "pill", "image", "quote", "scoreboard"):
                     ev.append(("pop", t, 0.15))
-                elif ty in ("split", "arrow", "reticle"):
+                elif ty in ("split", "arrow", "reticle", "phone", "calendar"):
                     ev.append(("whoosh", t, 0.35))
+                elif ty in ("sticker", "post", "video", "ring"):
+                    ev.append(("pop", t, 0.15))
+                elif ty == "collage":
+                    ev += [("pop", t + k * float(el.get("step", 0.35)), 0.15) for k in range(len(el["items"]))]
+                elif ty in ("icons", "pins"):
+                    items = el.get("items", el.get("pins", []))
+                    ev += [("pop", t + k * float(el.get("step", 0.35 if ty == "icons" else 0.5)), 0.15)
+                           for k in range(len(items))]
+                elif ty == "scribble":
+                    ev.append(("scribble", t, float(el.get("dur", 0.45))))
         return ev
 
     def close(self):
-        for r in self.readers.values():
+        for r in list(self.readers.values()) + self.ctx.readers:
             r.close()
 
 
@@ -1055,6 +1798,7 @@ SFX = {
     "tick": "anoisesrc=d={d}:c=white:a=0.5,highpass=f=3000,afade=t=out:st=0.005:d={d},volume=0.6",
     "type": "anoisesrc=d={d}:c=white:a=0.6,bandpass=f=2500:w=1500,afade=t=out:st=0.005:d={d},volume=0.7",
     "glitch": "anoisesrc=d={d}:c=white:a=0.4,bandpass=f=1200:w=800,tremolo=f=30:d=0.9,volume=0.5",
+    "scribble": "anoisesrc=d={d}:c=pink:a=0.5,bandpass=f=3500:w=2500,tremolo=f=14:d=0.7,afade=t=out:st={h}:d={h},volume=0.5",
 }
 
 
@@ -1089,6 +1833,24 @@ def audio_args(r, story):
         labels.append("[mus]")
     elif narr:
         chains.append("[narrsc]anullsink")
+    for i, sc in enumerate(r.scenes):
+        srcs = []
+        bg = sc.get("bg") if isinstance(sc.get("bg"), dict) else {}
+        if bg.get("video") and bg.get("audio"):
+            srcs.append((bg["video"], bg, 0.0, float(sc.get("duration", 3))))
+        for el in sc.get("elements", []):
+            if el.get("audio") and el.get("src", "").lower().endswith((".mp4", ".mov", ".webm", ".mkv", ".m4v")):
+                at = float(el.get("at", 0))
+                srcs.append((el["src"], el, at, float(el.get("until", sc.get("duration", 3))) - at))
+        for src, conf, at, dur in srcs:
+            inputs += ["-ss", f"{float(conf.get('start', 0)):.3f}", "-i", r.ctx.path(src)]
+            ms = int((r.starts[i] + at) * 1000)
+            sp = float(conf.get("speed", 1))
+            chains.append(f"[{idx}:a]aformat=sample_rates=48000:channel_layouts=stereo,atempo={min(2, max(0.5, sp))},"
+                          f"atrim=0:{dur:.3f},afade=t=out:st={max(0, dur - 0.2):.3f}:d=0.2,"
+                          f"volume={conf.get('volume', 1.0)},adelay={ms}|{ms}[clip{idx}]")
+            labels.append(f"[clip{idx}]")
+            idx += 1
     if story.get("sfx", True):
         for k, (kind, at, d) in enumerate(r.sfx_events()):
             src = SFX[kind].format(d=f"{d:.3f}", h=f"{d / 2:.3f}")
