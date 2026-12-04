@@ -3,6 +3,7 @@
 - **@ principal:** @aldobolinha (verificado) — ~4,9 mil seguidores, 242 posts (dados de 03/12/2026)
 - **Quem é:** Vereador de Mata de São João (BA), advogado. Bio: "Orgulho de ser Matense · Vereador | Advogado · Sede • Zona Rural • Litoral · Perto das pessoas, perto de você"
 - **Site:** aldobolinha.com
+- **5 pilares do mandato:** Cooperar · Preservar · Educar · Cuidar · Conectar (frases em `marca/README.md`)
 - **Slogans em uso:** "Perto das pessoas, perto de você" · "Tradição que inspira, Juventude que transforma."
 - **Hashtags próprias:** #AldoBolinha #MataDeSaoJoao #matadesãojoão #Vereador #vereadordopovo
 - **Parcerias frequentes:** @paulobolinhamsj (pai, Vice-Prefeito) — coautoria em posts
@@ -10,8 +11,10 @@
 - **Público-alvo:** moradores de Mata de São João, lideranças de bairro, juventude
 - **Objetivo:** crescer seguidores locais, engajamento (comentários com demandas), mostrar trabalho do mandato
 - **Referências:** @lulaoficial, @andrejanones, @nikolasferreiradm (+ criadores de edição descobertos pelo radar)
-- **Cores da marca:** azul (💙) — fundo #0A1A3F → #1E40AF, destaque #FACC15, texto #FFFFFF
-- **Fonte:** Inter Black (ou a da identidade visual, se houver)
+- **Identidade visual (marca v2):** tudo em `marca/` (logos, pilares, fotos com e sem fundo, fonte, manual) — guia em `marca/README.md`.
+  No explainer use `"theme": "aldo"` e caminhos `marca:...`.
+- **Cores da marca:** marinho #0A477D, azul #0974E6, ciano #31CEFB, turquesa #00A9AE, verde #B2D24B (destaque), claro #F2F7FB. (A paleta antiga azul-escuro + amarelo #FACC15 dos exemplos anteriores está substituída.)
+- **Fonte:** Poppins (Black nos títulos, SemiBold no corpo) — `marca/fontes/`
 - **Aparece rosto/voz?** sim (vídeos da Câmara e de eventos)
 - **Fuso:** America/Bahia
 - **Metricool blogId:** (preencher)

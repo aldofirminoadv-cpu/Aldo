@@ -30,6 +30,8 @@ import numpy as np  # noqa: E402
 
 W, H = 1080, 1920
 
+MARCA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "marca")
+
 THEME = {"bg": "#0B0F17", "panel": "#161C28", "text": "#FFFFFF", "accent": "#D2E635",
          "alert": "#E23B2A", "muted": "#94A3B8", "ink": "#0B0F17"}
 
@@ -44,10 +46,18 @@ class Ctx:
         self.story, self.base = story, base
         self.fps = int(story.get("fps", 30))
         th = dict(THEME)
-        th.update(story.get("theme", {}))
+        theme = story.get("theme", {})
+        if isinstance(theme, str):          # "theme": "aldo" -> marca/tema.json (identidade visual salva)
+            with open(os.path.join(MARCA_DIR, "tema.json"), encoding="utf-8") as fh:
+                theme = json.load(fh)
+        elif theme.get("preset"):
+            with open(os.path.join(MARCA_DIR, "tema.json"), encoding="utf-8") as fh:
+                theme = {**json.load(fh), **theme}
+        th.update(theme)
         self.th = th
-        self.font_head = find_font(th.get("font", "Inter:style=Black"))
-        self.font_body = find_font(th.get("font_body", "Inter:style=Bold"))
+        self.font_head = find_font(self.path(th["font"]) if "/" in th.get("font", "") else th.get("font", "Inter:style=Black"))
+        self.font_body = find_font(self.path(th["font_body"]) if "/" in th.get("font_body", "")
+                                   else th.get("font_body", "Inter:style=Bold"))
         self._fonts, self.cache, self.readers = {}, {}, []
 
     def c(self, name, a=255):
@@ -60,6 +70,8 @@ class Ctx:
         return self._fonts[key]
 
     def path(self, p):
+        if p.startswith("marca:"):         # arquivos da identidade visual guardados na skill
+            return os.path.join(MARCA_DIR, p[6:])
         return p if os.path.isabs(p) else os.path.join(self.base, p)
 
     def image(self, p):
@@ -141,9 +153,9 @@ def el_title(ctx, el, et):
                 x += pad
             if is_hl and mp > 0:
                 d.rounded_rectangle((x - 12, y + size * 0.08, x - 12 + (ww + 24) * mp, y + size * 1.08), 10, fill=marker)
-            color = ctx.c("ink") if strip_word(w) in hl and mp > 0.5 else ctx.c(el.get("color", "text"))
+            color = ctx.c(el.get("marker_text", "ink")) if is_hl and mp > 0.5 else ctx.c(el.get("color", "text"))
             d.text((x, y), w, font=f, fill=color,
-                   stroke_width=0 if strip_word(w) in hl and mp > 0.5 else 5, stroke_fill=(0, 0, 0, 200))
+                   stroke_width=0 if is_hl and mp > 0.5 else int(el.get("stroke", 5)), stroke_fill=(0, 0, 0, 200))
             x += ww + f.getlength(" ") + (pad if is_hl else 0)
             idx_total += 1
     return img
@@ -1739,7 +1751,7 @@ class Explainer:
         if self.s.get("progress_bar", False):
             d.rectangle((0, 0, int(W * clamp(t / self.total)), 10), fill=self.ctx.c("accent"))
         hd = self.s.get("handle")
-        if hd and self.s.get("handle_always", True):
+        if hd and self.s.get("handle_always", True) and self.scenes[i].get("handle", True):
             f = self.ctx.font(34, "body")
             d.text(((W - f.getlength(hd)) / 2, H - 120), hd, font=f, fill=(255, 255, 255, 200),
                    stroke_width=3, stroke_fill=(0, 0, 0, 160))

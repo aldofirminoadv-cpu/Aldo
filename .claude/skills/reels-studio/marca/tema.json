@@ -1,0 +1,18 @@
+{
+  "nome": "aldo",
+  "bg": "#0A477D",
+  "panel": "#0B3A66",
+  "text": "#FFFFFF",
+  "accent": "#B2D24B",
+  "alert": "#E23B2A",
+  "muted": "#7FB5E0",
+  "ink": "#0A477D",
+  "font": "marca:fontes/Poppins-Black.ttf",
+  "font_body": "marca:fontes/Poppins-SemiBold.ttf",
+  "verde": "#B2D24B",
+  "turquesa": "#00A9AE",
+  "ciano": "#31CEFB",
+  "azul": "#0974E6",
+  "marinho": "#0A477D",
+  "claro": "#F2F7FB"
+}

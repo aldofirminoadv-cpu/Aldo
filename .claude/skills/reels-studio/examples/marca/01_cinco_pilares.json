@@ -1,0 +1,480 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "theme": "aldo",
+  "captions": {
+    "chunk": 4,
+    "y": 0.84,
+    "size": 60
+  },
+  "progress_bar": true,
+  "scenes": [
+    {
+      "duration": 3.6,
+      "bg": {
+        "style": "gradient",
+        "colors": [
+          "azul",
+          "marinho"
+        ]
+      },
+      "punch": [
+        1.4
+      ],
+      "say": "Você conhece os cinco pilares do meu mandato?",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Os 5 pilares do meu mandato",
+          "size": 104,
+          "highlight": [
+            "5",
+            "pilares"
+          ],
+          "y": 0.15
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_camiseta-preta_acenando_horizontal.png",
+          "size": 1000,
+          "wiggle": false,
+          "x": 0.5,
+          "y": 0.76,
+          "enter": "slide_up",
+          "at": 0.2
+        },
+        {
+          "type": "sticker",
+          "text": "Bora ver?",
+          "color": "verde",
+          "size": 150,
+          "angle": -8,
+          "x": 0.8,
+          "y": 0.4,
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "duration": 4.2,
+      "transition": "whip",
+      "bg": {
+        "color": "verde"
+      },
+      "say": "Cooperar: política feita junto, com a comunidade.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Pilar 1",
+          "bg": "marinho",
+          "color": "verde",
+          "y": 0.07
+        },
+        {
+          "type": "title",
+          "text": "Cooperar",
+          "size": 150,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.15
+        },
+        {
+          "type": "text",
+          "text": "Política feita junto, com a comunidade.",
+          "font": "head",
+          "size": 52,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.27,
+          "at": 0.3
+        },
+        {
+          "type": "image",
+          "src": "marca:pilares/pilar-1-cooperacao.png",
+          "w": 0.42,
+          "x": 0.27,
+          "y": 0.5,
+          "angle": -6,
+          "at": 0.5
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_polo-preta_maos-juntas_vertical.png",
+          "size": 980,
+          "wiggle": false,
+          "x": 0.72,
+          "y": 0.78,
+          "enter": "slide_left",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "duration": 4.2,
+      "transition": "swipe_up",
+      "bg": {
+        "color": "turquesa"
+      },
+      "say": "Preservar: cidade sustentável para as próximas gerações.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Pilar 2",
+          "bg": "marinho",
+          "color": "verde",
+          "y": 0.07
+        },
+        {
+          "type": "title",
+          "text": "Preservar",
+          "size": 150,
+          "y": 0.15
+        },
+        {
+          "type": "text",
+          "text": "Cidade sustentável para as próximas gerações.",
+          "font": "head",
+          "size": 52,
+          "y": 0.27,
+          "at": 0.3
+        },
+        {
+          "type": "image",
+          "src": "marca:pilares/pilar-2-sustentabilidade.png",
+          "w": 0.42,
+          "x": 0.73,
+          "y": 0.5,
+          "angle": 6,
+          "at": 0.5
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_camiseta-preta_braco-estendido_horizontal.png",
+          "size": 900,
+          "wiggle": false,
+          "x": 0.3,
+          "y": 0.76,
+          "enter": "slide_right",
+          "at": 0.2
+        },
+        {
+          "type": "sticker",
+          "emoji": "🌳",
+          "size": 150,
+          "x": 0.86,
+          "y": 0.68,
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "duration": 4.2,
+      "transition": "iris",
+      "bg": {
+        "color": "ciano"
+      },
+      "say": "Educar: escola de qualidade e oportunidade para a juventude.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Pilar 3",
+          "bg": "marinho",
+          "color": "verde",
+          "y": 0.07
+        },
+        {
+          "type": "title",
+          "text": "Educar",
+          "size": 150,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.15
+        },
+        {
+          "type": "text",
+          "text": "Escola de qualidade e oportunidade para a juventude.",
+          "font": "head",
+          "size": 50,
+          "color": "ink",
+          "stroke": 0,
+          "y": 0.27,
+          "at": 0.3
+        },
+        {
+          "type": "image",
+          "src": "marca:pilares/pilar-3-educacao.png",
+          "w": 0.42,
+          "x": 0.27,
+          "y": 0.5,
+          "angle": -5,
+          "at": 0.5
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_polo-branca_close-lateral.png",
+          "size": 860,
+          "wiggle": false,
+          "x": 0.7,
+          "y": 0.78,
+          "enter": "slide_left",
+          "at": 0.2
+        },
+        {
+          "type": "sticker",
+          "emoji": "📚",
+          "size": 150,
+          "x": 0.16,
+          "y": 0.68,
+          "at": 1.2
+        }
+      ]
+    },
+    {
+      "duration": 4.2,
+      "transition": "zoom_in",
+      "bg": {
+        "color": "azul"
+      },
+      "say": "Cuidar: saúde e assistência perto de quem precisa.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Pilar 4",
+          "bg": "marinho",
+          "color": "verde",
+          "y": 0.07
+        },
+        {
+          "type": "title",
+          "text": "Cuidar",
+          "size": 150,
+          "y": 0.15
+        },
+        {
+          "type": "text",
+          "text": "Saúde e assistência perto de quem precisa.",
+          "font": "head",
+          "size": 52,
+          "y": 0.27,
+          "at": 0.3
+        },
+        {
+          "type": "image",
+          "src": "marca:pilares/pilar-4-compromisso.png",
+          "w": 0.42,
+          "x": 0.73,
+          "y": 0.5,
+          "angle": 5,
+          "at": 0.5
+        },
+        {
+          "type": "scribble",
+          "kind": "circle",
+          "box": [
+            0.53,
+            0.39,
+            0.4,
+            0.22
+          ],
+          "color": "verde",
+          "at": 1.5,
+          "dur": 0.6
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_camiseta-preta_maos-juntas_horizontal.png",
+          "size": 920,
+          "wiggle": false,
+          "x": 0.29,
+          "y": 0.76,
+          "enter": "slide_right",
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "duration": 4.6,
+      "transition": "whip",
+      "bg": {
+        "color": "marinho",
+        "grid": true
+      },
+      "say": "Conectar: mandato aberto, presente nos bairros e nas redes.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Pilar 5",
+          "bg": "azul",
+          "color": "verde",
+          "y": 0.07
+        },
+        {
+          "type": "title",
+          "text": "Conectar",
+          "size": 150,
+          "highlight": [
+            "conectar"
+          ],
+          "marker": "verde",
+          "y": 0.13
+        },
+        {
+          "type": "phone",
+          "w": 0.5,
+          "x": 0.6,
+          "y": 0.55,
+          "at": 0.3,
+          "post": {
+            "name": "Aldo Bolinha",
+            "verified": true,
+            "sub": "Mata de São João, BA",
+            "avatar": "marca:logos/logo-perfil-azul.png",
+            "image": "marca:pilares/pilares-do-mandato.png",
+            "ratio": 0.56,
+            "text": "Mandato aberto, presente nos bairros e nas redes."
+          }
+        },
+        {
+          "type": "image",
+          "src": "marca:pilares/pilar-5-conexao.png",
+          "w": 0.36,
+          "x": 0.22,
+          "y": 0.36,
+          "angle": -8,
+          "at": 0.8
+        },
+        {
+          "type": "sticker",
+          "emoji": "📍",
+          "size": 140,
+          "x": 0.15,
+          "y": 0.62,
+          "at": 1.4
+        }
+      ]
+    },
+    {
+      "duration": 4.2,
+      "transition": "flash",
+      "bg": {
+        "color": "marinho"
+      },
+      "say": "Cinco verbos, cinco cores. Cada pilar é uma ação, não só uma ideia.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Cinco verbos. Uma ação.",
+          "size": 100,
+          "highlight": [
+            "ação"
+          ],
+          "marker": "verde",
+          "y": 0.14
+        },
+        {
+          "type": "icons",
+          "at": 0.3,
+          "step": 0.3,
+          "size": 230,
+          "cols": 3,
+          "y": 0.47,
+          "items": [
+            {
+              "src": "marca:pilares/pilar-1-cooperacao.png",
+              "label": "Cooperar"
+            },
+            {
+              "src": "marca:pilares/pilar-2-sustentabilidade.png",
+              "label": "Preservar"
+            },
+            {
+              "src": "marca:pilares/pilar-3-educacao.png",
+              "label": "Educar"
+            },
+            {
+              "src": "marca:pilares/pilar-4-compromisso.png",
+              "label": "Cuidar"
+            },
+            {
+              "src": "marca:pilares/pilar-5-conexao.png",
+              "label": "Conectar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 4.4,
+      "transition": "slide",
+      "bg": {
+        "style": "gradient",
+        "colors": [
+          "azul",
+          "marinho"
+        ]
+      },
+      "punch": [
+        2.6
+      ],
+      "say": "Qual pilar é mais urgente no seu bairro? Comenta aqui embaixo.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Qual é o mais urgente no seu bairro?",
+          "size": 90,
+          "highlight": [
+            "seu",
+            "bairro"
+          ],
+          "marker": "verde",
+          "y": 0.13
+        },
+        {
+          "type": "sticker",
+          "src": "marca:fotos/recortes/aldo_polo-branca_close-frontal.png",
+          "size": 760,
+          "wiggle": false,
+          "x": 0.5,
+          "y": 0.47,
+          "enter": "pop",
+          "at": 0.2
+        },
+        {
+          "type": "comment",
+          "keyword": "CUIDAR",
+          "avatar": "VC",
+          "at": 1.0,
+          "y": 0.73
+        }
+      ]
+    },
+    {
+      "duration": 2.8,
+      "transition": "iris",
+      "bg": {
+        "color": "claro"
+      },
+      "captions": false,
+      "elements": [
+        {
+          "type": "image",
+          "src": "marca:logos/logo-quadrado-com-slogan.png",
+          "style": "full",
+          "w": 0.95,
+          "y": 0.47,
+          "enter": "zoom"
+        },
+        {
+          "type": "pill",
+          "text": "Segue @aldobolinha",
+          "bg": "azul",
+          "color": "verde",
+          "size": 44,
+          "y": 0.8,
+          "at": 0.8
+        }
+      ],
+      "handle": false
+    }
+  ]
+}

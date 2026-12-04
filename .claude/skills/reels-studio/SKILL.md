@@ -29,7 +29,9 @@ Carregue as ferramentas MCP com `ToolSearch` (`select:<nome>`) antes de usar. Se
 5. **Nada de promessas falsas** de seguidores ou números garantidos. Fale em hipóteses testáveis.
 6. **Conteúdo político:** só fatos verificáveis (conferir com o usuário/fonte oficial), nada de deepfake ou fala/rosto sintético de pessoa real, sem pedido explícito de voto fora do período eleitoral, sem recursos da Câmara em conteúdo pessoal. Detalhes em `references/nicho_politico.md`.
 
-## Perfil do criador
+## Perfil do criador e identidade visual
+**Marca do Aldo:** tudo em `marca/` — leia `marca/README.md` (cores, fonte Poppins, logos, os 5 pilares com frases oficiais e ícones, catálogo de fotos com e sem fundo e para que serve cada pose). Em todo vídeo do mandato use `"theme": "aldo"` e arquivos `marca:...` (ex.: recorte dele como `sticker`, ícone do pilar do tema como selo, logo na tela final). Fotos novas que o usuário mandar: `python3 scripts/cutout.py foto.jpg --nome roupa_pose` (guarda original + recorte sem fundo) e acrescente ao catálogo. Exemplo completo com a marca: `examples/marca/01_cinco_pilares.json`.
+
 
 O perfil já preenchido está em `perfil_criador.md` (nesta pasta da skill) — leia no início de toda execução, junto com `references/nicho_politico.md` sempre que o conteúdo for do mandato. Se faltar algo ou for outro criador, pergunte de uma vez só e salve:
 - @ do perfil e redes onde publica

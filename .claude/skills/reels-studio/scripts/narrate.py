@@ -143,15 +143,17 @@ def main():
         for holder in [sc.get("bg") if isinstance(sc.get("bg"), dict) else {}] + sc.get("elements", []):
             for key in ("src", "image", "video", "photo", "avatar"):
                 v = holder.get(key)
-                if isinstance(v, str) and not os.path.isabs(v):
+                if isinstance(v, str) and not os.path.isabs(v) and not v.startswith("marca:"):
                     holder[key] = rel(os.path.join(base, v))
             for it in holder.get("items", []) if isinstance(holder.get("items"), list) else []:
-                if isinstance(it, dict) and isinstance(it.get("src"), str) and not os.path.isabs(it["src"]):
+                if isinstance(it, dict) and isinstance(it.get("src"), str) and not os.path.isabs(it["src"]) \
+                        and not it["src"].startswith("marca:"):
                     it["src"] = rel(os.path.join(base, it["src"]))
     for el in (e for sc in scenes for e in sc.get("elements", []) if e.get("type") == "collage"):
-        el["items"] = [rel(os.path.join(base, it)) if isinstance(it, str) and not os.path.isabs(it) else it
+        el["items"] = [rel(os.path.join(base, it)) if isinstance(it, str) and not os.path.isabs(it)
+                       and not it.startswith("marca:") else it
                        for it in el["items"]]
-    if story.get("music") and not os.path.isabs(story["music"]):
+    if story.get("music") and not os.path.isabs(story["music"]) and not story["music"].startswith("marca:"):
         story["music"] = rel(os.path.join(base, story["music"]))
     story["narration"] = rel(narration)
     cap = story.get("captions") if isinstance(story.get("captions"), dict) else {}
