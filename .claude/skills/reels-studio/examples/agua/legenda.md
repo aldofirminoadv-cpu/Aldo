@@ -29,3 +29,23 @@ sem número porque a Embasa não divulga esses dados. Confira os números no sit
 `python3 scripts/narrate.py examples/agua/01_economia_agua_verao.json -o examples/agua/narrado/01_economia_agua_verao_narrado.json --engine kokoro --voice pf_dora --rate +12% --pad 0.25`
 `python3 scripts/trilha.py -o examples/agua/narrado/trilha.m4a --dur 49.3 --seed 3` (e `"music": "trilha.m4a"` no roteiro narrado)
 `python3 scripts/explainer.py examples/agua/narrado/01_economia_agua_verao_narrado.json -o examples/agua/01_economia_agua_verao.mp4`
+
+---
+# 02 — Versão curta (38 s): só economia de água, sem foto e sem pilar
+Roteiro: `02_economia_agua_curto.json` (narrado: `narrado/02_economia_agua_curto_narrado.json`, trilha `trilha_curto.m4a`).
+
+**Legenda:**
+No verão, cada gota conta. 💧☀️
+
+🚿 Banho de 15 min com o chuveiro ligado: 144 litros. Desligue enquanto se ensaboa.
+🪥 Escovar os dentes com a torneira aberta: cerca de 25 litros. Fechada: só 1.
+🍽️ Louça com a torneira aberta por 15 min: 243 litros. Fechando para ensaboar: 46.
+
+E mais: conserte vazamentos, varra a calçada em vez de lavar e mantenha a caixa d'água tampada (ajuda contra a dengue também 🦟).
+
+Qual dica você já usa? Comenta aqui 👇
+
+🎙️ Narração com voz gerada por IA.
+Fonte dos números: Embasa.
+
+#AldoBolinha #MataDeSaoJoao #EconomiaDeAgua #Verao #Embasa #Sustentabilidade
