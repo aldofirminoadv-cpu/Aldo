@@ -28,3 +28,8 @@ No notebook, com internet, `--engine edge` (padrão, voz pt-BR-AntonioNeural) ta
 
 **Legenda:** a mesma do 01, acrescentando no fim: "🎙️ Narração com voz gerada por IA."
 **Ao publicar:** ative o rótulo "Feito com IA" do Instagram (exigência da Res. TSE 23.610/2019 para conteúdo com IA).
+
+# 03 — Os 5 pilares com locutora (39,9 s)
+Igual ao 02, com voz feminina (Kokoro `pf_dora`) e trilha de 39,9 s:
+`python3 scripts/narrate.py examples/marca/02_cinco_pilares_locutor.json -o examples/marca/narrado/03_cinco_pilares_locutora_narrado.json --engine kokoro --voice pf_dora --rate +6%`
+(gere a trilha com `--dur` igual à duração do vídeo, para o fim da música não ser cortado). Mesma legenda e rótulo de IA do 02.
