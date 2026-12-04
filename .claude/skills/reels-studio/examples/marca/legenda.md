@@ -23,6 +23,7 @@ Mesmo vídeo do 01, narrado por um locutor com voz sintética (Kokoro `pm_alex`,
 ninguém). As falas ficaram em 3ª pessoa ("o mandato do vereador Aldo Bolinha") para não parecer a voz do Aldo.
 Gerar de novo: `python3 scripts/narrate.py examples/marca/02_cinco_pilares_locutor.json -o examples/marca/narrado/02_cinco_pilares_locutor_narrado.json --engine kokoro --voice pm_alex --rate +6%`
 e depois `python3 scripts/explainer.py examples/marca/narrado/02_cinco_pilares_locutor_narrado.json -o examples/marca/02_cinco_pilares_locutor.mp4`.
+Trilha de fundo: `python3 scripts/trilha.py -o examples/marca/narrado/trilha_animado.m4a --dur 40.6` (original, gerada por código; `"music_volume": 0.15`, abaixa sozinha quando a voz entra).
 No notebook, com internet, `--engine edge` (padrão, voz pt-BR-AntonioNeural) também funciona.
 
 **Legenda:** a mesma do 01, acrescentando no fim: "🎙️ Narração com voz gerada por IA."

@@ -97,6 +97,8 @@ python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
 - Locutor (voz sintética) fala em **3ª pessoa** ("o mandato do vereador Aldo Bolinha"), nunca "eu/meu":
   em 1ª pessoa pareceria a voz do vereador. `min_duration` = duração original da cena evita encurtar a montagem.
 - Sem internet: `--engine test` gera silêncio com tempos estimados, só para conferir o ritmo.
+- Trilha de fundo original (sem direitos de terceiros): `python3 scripts/trilha.py -o trilha.m4a --dur 41
+  --clima animado|calmo|tenso`, depois `"music": "trilha.m4a", "music_volume": 0.15` no roteiro narrado.
 - Voz sintética nunca imita pessoa real; post com voz de IA vai marcado como IA (`isAiGenerated`).
 - Como as durações mudam, mantenha os `at` dos elementos dentro de ~70% da duração da fala.
 

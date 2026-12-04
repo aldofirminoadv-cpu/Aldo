@@ -489,5 +489,6 @@
     }
   ],
   "narration": "02_cinco_pilares_locutor_narrado_voz.m4a",
-  "music_volume": 0.15
+  "music_volume": 0.15,
+  "music": "trilha_animado.m4a"
 }
