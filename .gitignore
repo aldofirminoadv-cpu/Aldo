@@ -3,4 +3,5 @@ __pycache__/
 
 # fotos pessoais e vídeos com rosto: fora do repositório público até autorização
 .claude/skills/reels-studio/marca/fotos/
+.claude/skills/reels-studio/marca/videos/
 .claude/skills/reels-studio/examples/marca/*.mp4

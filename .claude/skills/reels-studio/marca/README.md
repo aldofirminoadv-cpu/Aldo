@@ -55,6 +55,24 @@ Ensaio em estúdio, fundo cinza. Nome = roupa_pose.
 | `aldo_camiseta-preta_acenando_horizontal` | camiseta preta, mão levantada acenando | abertura "oi", despedida, "segue" |
 | `aldo_camiseta-preta_maos-juntas_horizontal` | camiseta preta, mãos juntas, olhando para a direita | explicando, conversa |
 | `aldo_camiseta-branca_maos-no-bolso_1` / `_2` | corpo inteiro, camiseta branca, mãos no bolso, sorrindo para a câmera | apresentação, tela final, comparação lado a lado |
+| `aldo_camisa-social_close-frontal_1` / `_2` | close, camisa social branca, sorriso aberto para a câmera | avatar, gancho "eu", conteúdo institucional/sério |
+| `aldo_camisa-social_close-lateral` | close, camisa social, sorrindo olhando para a esquerda do quadro | olhar apontando para texto/gráfico à esquerda |
+| `aldo_camisa-social_falando_horizontal` | meio corpo, camisa social, mãos em gesto, falando (sério) | explicando, prestação de contas, "deixa eu te explicar" |
+| `aldo_camisa-social_maos-juntas_horizontal_1` … `_5` | meio corpo, camisa social, mãos juntas, sorrindo para a câmera (5 variações quase iguais) | apresentador ao lado de gráficos, tela final, CTA |
+| `aldo_camisa-social_maos-juntas_vertical` | três-quartos (até a calça), camisa social, mãos juntas, sorrindo | figurinha alta no canto, entrada "pop" na cena |
+
+### Com Paulo Bolinha (pai, Vice-Prefeito — @paulobolinhamsj)
+| Arquivo | Pose | Bom para |
+|---|---|---|
+| `aldo_com-paulo_acenando_1` | os dois de camisa social acenando para a câmera | abertura/despedida em conteúdo conjunto, "tradição que inspira, juventude que transforma" |
+| `aldo_com-paulo_acenando_2` | os dois acenando, olhando para a esquerda do quadro | idem, com olhar para texto à esquerda |
+| `aldo_com-paulo_lado-a-lado` | lado a lado, sorrindo para a câmera | slogan da marca, Dia dos Pais, ações conjuntas Câmara + Prefeitura |
+Use só em conteúdo conjunto ou com autorização dele; não atribua falas a ele que ele não disse.
+
+## Vídeos (`videos/`, 1080x1920, H.264)
+| Arquivo | Conteúdo | Bom para |
+|---|---|---|
+| `aldo_bastidores-ensaio_com-paulo.mp4` (6,9 s, com áudio ambiente) | bastidores do ensaio em estúdio: fotógrafo ajusta a câmera, Aldo e Paulo posam lado a lado, de camisa social | vídeo dentro do vídeo (`video`/`phone`), fundo de cena com `blur`, Reel "bastidores", trecho de abertura |
 
 Regras: fotos reais do vereador só em conteúdo dele; nunca gerar rosto/voz sintéticos dele (Res. TSE 23.610/2019).
 Recorte é edição (não é IA generativa), mas se usar fundo gerado por IA, marque o post como IA.
