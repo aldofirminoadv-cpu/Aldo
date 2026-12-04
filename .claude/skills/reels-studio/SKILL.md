@@ -1,6 +1,6 @@
 ---
 name: reels-studio
-description: Estúdio de Reels de ponta a ponta, ajustado para o mandato do vereador Aldo Bolinha (@aldobolinha, nicho político) — pesquisa o que está em alta no Instagram (Apify) e nos perfis de referência, cria roteiros com gancho, gera vídeos animados com efeitos (parede de tijolos sendo construída e quebrando, cachoeira, água enchendo a tela, chuva, texto 3D, contador, confete, glitch, transições com som), edita vídeos enviados pelo usuário (corte, 9:16, legendas, gancho, CTA, trilha), escreve legenda + hashtags e agenda/publica no Instagram, TikTok, YouTube Shorts e Facebook (Metricool ou Picsart), depois mede os resultados e ajusta. Use sempre que o usuário pedir para criar, editar, animar ou postar vídeo/Reel/Short/TikTok, descobrir tendências ou virais do nicho, montar calendário de vídeos, ou crescer seguidores e engajamento com vídeo.
+description: Estúdio de Reels de ponta a ponta, ajustado para o mandato do vereador Aldo Bolinha (@aldobolinha, nicho político) — pesquisa o que está em alta no Instagram (Apify) e nos perfis de referência, cria roteiros com gancho, gera vídeos animados com efeitos (estilo explicativo em camadas com montagem de fotos/prints, fluxograma, linha do tempo, carimbos, contador odômetro, gráficos, tela dividida boato × fato, caixa de comentário digitando e legenda palavra a palavra; parede de tijolos sendo construída e quebrando, cachoeira, água enchendo a tela, chuva, texto 3D, contador, confete, glitch, transições com som), edita vídeos enviados pelo usuário (corte, 9:16, legendas, gancho, CTA, trilha), escreve legenda + hashtags e agenda/publica no Instagram, TikTok, YouTube Shorts e Facebook (Metricool ou Picsart), depois mede os resultados e ajusta. Use sempre que o usuário pedir para criar, editar, animar ou postar vídeo/Reel/Short/TikTok, descobrir tendências ou virais do nicho, montar calendário de vídeos, ou crescer seguidores e engajamento com vídeo.
 ---
 
 # Reels Studio
@@ -12,7 +12,7 @@ Objetivo: transformar tendências reais do nicho em vídeos curtos próprios, pu
 | Etapa | Ferramenta principal | Alternativa |
 |---|---|---|
 | Tendências | `mcp__Meu_Apify__apify--instagram-reel-scraper`, `...instagram-profile-scraper`, `get-dataset-items` | busca web |
-| Animação | `scripts/animate.py` (local, grátis) | Picsart scenes (`picsart_scene_*`), Adobe `animate_design` |
+| Animação | `scripts/explainer.py` (estilo explicativo/notícia) e `scripts/animate.py` (efeitos 3D, parede, água) — locais, grátis | Picsart scenes (`picsart_scene_*`), Adobe `animate_design` |
 | Edição de vídeo enviado | `scripts/edit_video.py` (ffmpeg) | Adobe `video_create_quick_cut` / `video_resize`, Picsart `picsart_media_reframe_video` |
 | Legendas automáticas | `picsart_media_transcribe` → gerar `.srt` | usuário fornece o texto |
 | Publicação | Metricool `createScheduledPost` + `getBestTimeToPostByNetwork` | Picsart `picsart_social_post_preview` |
@@ -58,9 +58,14 @@ Para cada ideia aprovada, escreva (ver `references/roteiro.md`):
 - Duração alvo = mediana dos melhores do nicho (normalmente 7–30 s).
 
 ### 3A. Vídeo animado (sem gravar)
+Escolha o motor pelo formato:
+- **Explicativo / notícia / prestação de contas** (montagem de fotos e prints, fluxograma, linha do tempo, verdade × boato, números): `scripts/explainer.py` — guia completo e catálogo em `references/explainer.md`, exemplo `examples/explainer/01_caminho_da_demanda.json`. Ritmo: elemento novo a cada 1–3 s, micro-CTA `comment` por volta de 7–10 s, `pill` com a fonte em todo número.
+- **Impacto / emoção / campanha** (parede de tijolos, água, cachoeira, texto 3D, confete): `scripts/animate.py`, passos abaixo.
+- Os dois geram MP4 1080×1920 e podem ser juntados com `ffmpeg -f concat` (ex.: abertura com `wall_break` + corpo explicativo).
+
 1. Converta o roteiro em `storyboard.json` (modelos: `examples/politico/01_mandato_em_acao.json`, `examples/verao-lixo/*.json`, `templates/storyboard_exemplo.json`). Use cores e @ do perfil; `highlight` nas palavras-chave; varie `anim` (`words`, `pop`, `slide_up`, `typewriter`, `zoom`, `list`, `3d`, `counter`) e use **efeitos e transições** do catálogo `references/efeitos.md` (`bricks_build`, `wall_break`, `waterfall`, `water`, `rain`, `confetti`, `shine`, `shake`, `glitch`, `slide`, `zoom`, `flash`). Regra de ritmo: um efeito "grande" (parede, água) a cada 2–3 cenas; nas outras, transições rápidas. Fotos/vídeos do usuário entram como `media` ou `overlay`.
 2. Confira antes de renderizar tudo:
-   `python3 scripts/animate.py storyboard.json -o x --contact-sheet folha.png` (quadros-chave de cada cena e transição) ou `--preview-frame 1.0 previa.png` — abra a imagem e verifique legibilidade/corte.
+   `python3 scripts/animate.py storyboard.json -o x --contact-sheet folha.png` (o `explainer.py` aceita as mesmas opções) (quadros-chave de cada cena e transição) ou `--preview-frame 1.0 previa.png` — abra a imagem e verifique legibilidade/corte.
 3. Renderize: `python3 scripts/animate.py storyboard.json -o reel.mp4`
 4. Para efeitos fotorrealistas (cachoeira/parede filmadas, B-roll gerado por IA) veja a seção final de `references/efeitos.md`. Para personagens/cartoon, use as cenas do Picsart: leia `picsart_scene_capabilities` e `picsart_scene_recipe`, monte com `picsart_scene_apply_template/patch`, valide e exporte com `picsart_scene_export` (consome créditos — confirme).
 

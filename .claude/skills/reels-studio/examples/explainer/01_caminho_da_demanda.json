@@ -1,0 +1,270 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "theme": {
+    "bg": "#0A1A3F",
+    "panel": "#12244F",
+    "accent": "#FACC15",
+    "alert": "#E23B2A",
+    "muted": "#7C8DB5",
+    "ink": "#0A1A3F"
+  },
+  "captions": {
+    "chunk": 4,
+    "y": 0.79,
+    "size": 62
+  },
+  "progress_bar": true,
+  "scenes": [
+    {
+      "duration": 3.4,
+      "bg": {
+        "grid": true
+      },
+      "say": "Vereador faz obra? Não. Mas ele faz isso aqui.",
+      "elements": [
+        {
+          "type": "pill",
+          "text": "Você sabia?",
+          "y": 0.12
+        },
+        {
+          "type": "title",
+          "text": "Vereador faz obra?",
+          "size": 120,
+          "highlight": [
+            "obra"
+          ],
+          "y": 0.3
+        },
+        {
+          "type": "stamp",
+          "text": "Não faz",
+          "at": 1.2,
+          "y": 0.52,
+          "angle": -10
+        },
+        {
+          "type": "text",
+          "text": "…mas faz a obra acontecer 👇",
+          "at": 2.0,
+          "y": 0.66,
+          "size": 50
+        }
+      ]
+    },
+    {
+      "duration": 5.2,
+      "transition": "whip",
+      "bg": {
+        "grid": true
+      },
+      "say": "Você relata o problema, o vereador protocola a indicação, a Câmara aprova e a Prefeitura executa.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "O caminho da sua demanda",
+          "size": 76,
+          "highlight": [
+            "demanda"
+          ],
+          "y": 0.1
+        },
+        {
+          "type": "flow",
+          "at": 0.4,
+          "step": 1.0,
+          "y": 0.45,
+          "h": 0.5,
+          "nodes": [
+            "Morador relata o problema",
+            "Vereador protocola a indicação",
+            "Câmara aprova em plenário",
+            "Prefeitura analisa e executa"
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 3.6,
+      "transition": "flash",
+      "bg": {
+        "grid": true
+      },
+      "say": "Quer que eu leve a demanda do seu bairro? Comenta MEU BAIRRO.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Tem demanda no seu bairro?",
+          "size": 92,
+          "highlight": [
+            "bairro"
+          ],
+          "y": 0.24
+        },
+        {
+          "type": "comment",
+          "keyword": "MEU BAIRRO",
+          "avatar": "VC",
+          "at": 0.6,
+          "y": 0.5
+        }
+      ]
+    },
+    {
+      "duration": 4.6,
+      "transition": "slide",
+      "bg": {
+        "color": "#0A1A3F"
+      },
+      "say": "O papel do vereador: fiscalizar, criar leis, indicar obras e ouvir você.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "O que o vereador faz",
+          "size": 84,
+          "highlight": [
+            "faz"
+          ],
+          "y": 0.16
+        },
+        {
+          "type": "checklist",
+          "at": 0.4,
+          "step": 0.8,
+          "y": 0.46,
+          "items": [
+            "Fiscaliza a Prefeitura",
+            "Cria e vota leis",
+            "Indica obras e serviços",
+            "Ouve a comunidade"
+          ]
+        }
+      ]
+    },
+    {
+      "duration": 4.4,
+      "transition": "glitch",
+      "bg": {
+        "image": "assets/litoral.png",
+        "blur": 18,
+        "dim": 0.6
+      },
+      "say": "Na Sede, na Zona Rural e no Litoral.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Perto de toda Mata",
+          "size": 96,
+          "highlight": [
+            "toda"
+          ],
+          "y": 0.09
+        },
+        {
+          "type": "image",
+          "src": "assets/sede.png",
+          "w": 0.44,
+          "x": 0.3,
+          "y": 0.33,
+          "label": "Sede",
+          "at": 0.3
+        },
+        {
+          "type": "image",
+          "src": "assets/rural.png",
+          "w": 0.44,
+          "x": 0.7,
+          "y": 0.45,
+          "label": "Zona Rural",
+          "at": 0.9
+        },
+        {
+          "type": "image",
+          "src": "assets/litoral.png",
+          "w": 0.44,
+          "x": 0.34,
+          "y": 0.57,
+          "label": "Litoral",
+          "at": 1.5
+        }
+      ]
+    },
+    {
+      "duration": 4.0,
+      "transition": "whip",
+      "bg": {
+        "color": "#0A1A3F"
+      },
+      "captions": false,
+      "elements": [
+        {
+          "type": "split",
+          "a": {
+            "label": "Boato",
+            "text": "Indicação é só papel",
+            "highlight": [
+              "papel"
+            ],
+            "bg": "#2A0F14"
+          },
+          "b": {
+            "label": "Fato",
+            "text": "Indicação é cobrança oficial",
+            "highlight": [
+              "oficial"
+            ],
+            "bg": "#0F2A1A"
+          }
+        },
+        {
+          "type": "stamp",
+          "text": "Fato",
+          "at": 1.8,
+          "y": 0.83,
+          "color": "accent",
+          "angle": -8,
+          "size": 80
+        }
+      ]
+    },
+    {
+      "duration": 4.4,
+      "transition": "flash",
+      "bg": {
+        "grid": true
+      },
+      "say": "Manda a sua demanda. Segue para acompanhar cada passo.",
+      "elements": [
+        {
+          "type": "chat",
+          "at": 0.2,
+          "step": 1.1,
+          "y": 0.36,
+          "h": 0.42,
+          "messages": [
+            {
+              "from": "left",
+              "text": "Vereador, a rua aqui tá sem iluminação 😕"
+            },
+            {
+              "from": "right",
+              "text": "Anotado! Vou protocolar a indicação essa semana."
+            },
+            {
+              "from": "left",
+              "text": "Valeu! Vou acompanhar 🙏"
+            }
+          ]
+        },
+        {
+          "type": "pill",
+          "text": "Segue @aldobolinha",
+          "at": 3.2,
+          "y": 0.64,
+          "size": 44
+        }
+      ]
+    }
+  ]
+}
