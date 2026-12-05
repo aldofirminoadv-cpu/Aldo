@@ -8,3 +8,6 @@ __pycache__/
 .claude/skills/reels-studio/examples/agua/*.mp4
 !.claude/skills/reels-studio/examples/agua/02_economia_agua_curto.mp4
 !.claude/skills/reels-studio/examples/agua/03_economia_agua_colagem.mp4
+
+# vídeos finais entregues ao usuário (podem ter rostos de crianças/terceiros): nunca no repositório público
+entregas/
