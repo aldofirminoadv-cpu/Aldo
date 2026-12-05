@@ -126,25 +126,42 @@ python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
 | `video` | `src` (mp4/mov), `style` (`card`, `circle`, `polaroid`, `full`), `w`, `h`, `start`, `speed`, `loop`, `audio`, `volume`, `label`, `angle` | vídeo dentro do vídeo (B-roll, registro) |
 | `phone` | `src` (foto ou vídeo) ou `post{...}`, `w`, `start`, `audio` | celular mostrando o vídeo/publicação |
 | `collage` | `items[]` (caminhos ou `{src, style, label, angle, ratio}`; vídeo também), `step`, `style`, `tape`, `w`, `layout` | colagem com fita adesiva, 1–6 peças |
-| `sticker` | `emoji` ou `src` (PNG) ou `text` + `color`/`text_color`, `size`, `angle`, `wiggle`, `outline` | figurinha com contorno branco que balança |
+| `sticker` | `emoji` ou `src` (PNG) ou `text` + `color`/`text_color`, `size`, `angle`, `wiggle`, `outline`, `bw` (recorte preto e branco, foto de jornal) | figurinha com contorno branco que balança |
 | `scribble` | `kind` (`circle`, `underline`, `box`, `x`, `check`, `arrow`), `box [x,y,w,h]` (arrow: `[x0,y0,x1,y1]`), `color`, `width`, `dur` | rabisco de caneta desenhado na hora |
 | `post` | `style` `post` (`name`, `verified`, `sub`, `avatar`, `image`, `ratio`, `text`, `likes`, `comments`) ou `news` (`source`, `text`, `highlight`, `image`, `date`, `color`) | card de publicação / manchete — só conteúdo real |
 | `pins` | `pins[{x,y,label,color}]`, `step` | pinos de mapa caindo com onda |
 | `calendar` | `month` (1–12 ou texto), `day`, `caption`, `color`, `w` | folhinha de calendário |
 | `icons` | `items[{emoji ou src, label}]`, `cols`, `size`, `step` | grade de figurinhas com rótulo |
 | `ring` | `value` (%), `label`, `size`, `dur` | anel de porcentagem |
+| `ransom` | `text`, `size` (120), `step` (0,06 s por letra), `colors[]`, `seed` | letras recortadas de revista, cada uma numa caixinha de cor/fonte/inclinação diferente, entrando uma a uma (bom para números: "144 LITROS") |
+| `cutstrip` | `text`, `size`, `dur` (1,1 s), `color`, `text_color`, `font` (`serif`/`head`/`body`), `angle` | tesoura ✂️ percorre o contorno pontilhado e a tira com a manchete "solta" do papel |
 | `text` + `"typing": true` | `cps` | texto sendo digitado com cursor |
 
 ### Câmera, fundos e acabamento (por cena / globais)
 - `"camera": [{"t":0,"zoom":1},{"t":3,"zoom":1.3,"x":0.3,"y":0.4}]` — aproximação suave para um ponto.
 - `"punch": [1.2, 2.5]` — zoom seco nas batidas da fala.
-- `bg.style`: `paper` (papel creme com meio-tom, use texto escuro com `"stroke": 0`), `neon` (preto com luzes se movendo, `colors`), `gradient` (`colors`).
+- `bg.style`: `paper` (papel creme com meio-tom, use texto escuro com `"stroke": 0`), `neon` (preto com luzes se movendo, `colors`), `gradient` (`colors`),
+  `newspaper` (página de jornal: `masthead`, `edition`), `kraft` (papel pardo com fibras), `lined` (folha de caderno),
+  `cardstock` (cartolina na cor `color`: amarelo #E8C547, azul #1D2F78, vermelho #C73428…).
+- Global `"stopmotion": 12` — a imagem muda só 12x por segundo e cada elemento treme 1–3 px (cara de animação feita à
+  mão); a legenda continua fluida. Renderiza mais rápido. Use com transições `cut`.
+- `captions.style: "box"` — legenda numa tira de papel clara com a palavra falada marcada em vermelho (`mark`, `box_color`).
 - `bg.video` aceita `start`, `speed`, `blur`, `dim`, `audio`, `volume`.
 - Global `"grain": true` — granulação de filme por cima de tudo.
 - Transições extras: `iris` (círculo abrindo), `swipe_up` (como rolar o feed), `zoom_in` (cena nova cresce do centro).
 
 Sons automáticos: `pop` em cada entrada, `stamp` no carimbo, `tick` no contador, `type` na digitação,
 `whoosh`/`glitch` nas transições, `scribble` (caneta) nos rabiscos. Desligue com `"sfx": false`.
+
+## Estilo "colagem de papel" (referência: anúncio de @thiagoalvesia, dez/2026)
+Técnica (não o conteúdo): tudo parece recortado e colado à mão.
+- Fundos de papel trocando a cada cena, com corte seco: `newspaper` → `cardstock` amarelo → `lined` → `kraft` → `cardstock` azul.
+- Gancho: manchete recortada com tesoura (`cutstrip`) sobre a página de jornal + carimbo (`stamp`) vermelho.
+- Números grandes em letras de revista (`ransom`); rabisco vermelho (`scribble`) riscando o número "ruim".
+- Pessoas em recorte preto e branco (`sticker` com `"bw": true`), ícones como figurinhas sem balanço (`"wiggle": false`).
+- Globais: `"stopmotion": 12`, `"grain": true`, `captions.style: "box"`, `"progress_bar": false`.
+- Paleta: creme #E9E3D3/#F4EFE4, preto #222120, vermelho #C73428, azul #1D2F78, amarelo #E8C547 (mistura bem com o verde da marca).
+Exemplo completo: `examples/agua/narrado/03_economia_agua_colagem.json`.
 
 ## Receitas rápidas
 - **Verdade × boato (mandato):** `scoreboard` no topo → por rodada: `title` com a frase + `image` (print oficial) + `stamp` VERDADE/BOATO → `pill` com a fonte.

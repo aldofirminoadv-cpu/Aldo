@@ -1,0 +1,377 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "theme": "aldo",
+  "stopmotion": 12,
+  "grain": true,
+  "captions": {
+    "chunk": 4,
+    "y": 0.82,
+    "size": 56,
+    "style": "box",
+    "words": "02_economia_agua_curto_narrado_palavras.json"
+  },
+  "narration": "02_economia_agua_curto_narrado_voz.m4a",
+  "music": "trilha_curto.m4a",
+  "music_volume": 0.15,
+  "progress_bar": false,
+  "scenes": [
+    {
+      "bg": {
+        "style": "newspaper",
+        "masthead": "Diário da Água",
+        "edition": "EDIÇÃO DE VERÃO · BAHIA"
+      },
+      "elements": [
+        {
+          "type": "cutstrip",
+          "text": "No verão, cada gota conta",
+          "size": 84,
+          "y": 0.36,
+          "at": 0.1,
+          "dur": 1.1
+        },
+        {
+          "type": "sticker",
+          "emoji": "💧",
+          "size": 260,
+          "x": 0.72,
+          "y": 0.55,
+          "at": 1.4,
+          "wiggle": false,
+          "angle": 8
+        },
+        {
+          "type": "stamp",
+          "text": "DADOS DA EMBASA",
+          "color": "#C73428",
+          "angle": -8,
+          "size": 80,
+          "y": 0.7,
+          "x": 0.5,
+          "at": 1.9
+        }
+      ],
+      "duration": 4.899,
+      "say": "No verão, o consumo de água aumenta. Veja quanto dá para economizar."
+    },
+    {
+      "transition": "cut",
+      "bg": {
+        "style": "cardstock",
+        "color": "#E8C547"
+      },
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🚿",
+          "size": 200,
+          "x": 0.5,
+          "y": 0.12,
+          "wiggle": false
+        },
+        {
+          "type": "ransom",
+          "text": "144 litros",
+          "size": 130,
+          "y": 0.3,
+          "at": 0.2
+        },
+        {
+          "type": "text",
+          "text": "banho de 15 minutos com o chuveiro ligado",
+          "font": "head",
+          "size": 50,
+          "color": "#1B1B1B",
+          "stroke": 0,
+          "y": 0.44,
+          "at": 0.9
+        },
+        {
+          "type": "cutstrip",
+          "text": "Desligue para se ensaboar",
+          "size": 60,
+          "color": "#FFFFFF",
+          "y": 0.6,
+          "at": 2.4,
+          "dur": 0.9
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Embasa",
+          "bg": "#222120",
+          "color": "#F4EFE4",
+          "y": 0.74,
+          "at": 1.2
+        }
+      ],
+      "duration": 6.973,
+      "say": "Um banho de quinze minutos com o chuveiro ligado gasta cento e quarenta e quatro litros. Desligue enquanto se ensaboa."
+    },
+    {
+      "transition": "cut",
+      "bg": {
+        "style": "lined"
+      },
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🪥",
+          "size": 180,
+          "x": 0.8,
+          "y": 0.12,
+          "angle": -12,
+          "wiggle": false
+        },
+        {
+          "type": "ransom",
+          "text": "25 litros",
+          "size": 130,
+          "y": 0.24,
+          "at": 0.2
+        },
+        {
+          "type": "text",
+          "text": "escovando os dentes com a torneira aberta (5 min)",
+          "font": "head",
+          "size": 46,
+          "color": "#1B1B1B",
+          "stroke": 0,
+          "y": 0.37,
+          "at": 0.7
+        },
+        {
+          "type": "scribble",
+          "kind": "x",
+          "box": [
+            0.2,
+            0.18,
+            0.6,
+            0.12
+          ],
+          "color": "#C73428",
+          "at": 2.2
+        },
+        {
+          "type": "ransom",
+          "text": "1 litro",
+          "size": 120,
+          "y": 0.52,
+          "at": 2.4,
+          "colors": [
+            "#B2D24B",
+            "#FFFFFF",
+            "#1D2F78"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "com a torneira fechada",
+          "font": "head",
+          "size": 46,
+          "color": "#1B1B1B",
+          "stroke": 0,
+          "y": 0.63,
+          "at": 2.8
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Embasa",
+          "bg": "#222120",
+          "color": "#F4EFE4",
+          "y": 0.74,
+          "at": 1.4
+        }
+      ],
+      "duration": 6.47,
+      "say": "Escovar os dentes com a torneira aberta: cerca de vinte e cinco litros. Fechada, só um."
+    },
+    {
+      "transition": "cut",
+      "bg": {
+        "style": "kraft"
+      },
+      "elements": [
+        {
+          "type": "sticker",
+          "emoji": "🍽️",
+          "size": 170,
+          "x": 0.18,
+          "y": 0.1,
+          "wiggle": false
+        },
+        {
+          "type": "ransom",
+          "text": "243 L",
+          "size": 140,
+          "y": 0.2,
+          "at": 0.2
+        },
+        {
+          "type": "text",
+          "text": "lavando louça 15 min com a torneira aberta",
+          "font": "head",
+          "size": 46,
+          "color": "#1B1B1B",
+          "stroke": 0,
+          "y": 0.31,
+          "at": 0.7
+        },
+        {
+          "type": "ransom",
+          "text": "46 L",
+          "size": 140,
+          "y": 0.5,
+          "at": 2.5,
+          "colors": [
+            "#B2D24B",
+            "#FFFFFF",
+            "#1D2F78",
+            "#E8C547"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "fechando a torneira para ensaboar",
+          "font": "head",
+          "size": 46,
+          "color": "#1B1B1B",
+          "stroke": 0,
+          "y": 0.61,
+          "at": 2.9
+        },
+        {
+          "type": "scribble",
+          "kind": "circle",
+          "box": [
+            0.3,
+            0.44,
+            0.4,
+            0.12
+          ],
+          "color": "#C73428",
+          "at": 3.3
+        },
+        {
+          "type": "pill",
+          "text": "Fonte: Embasa",
+          "bg": "#222120",
+          "color": "#F4EFE4",
+          "y": 0.72,
+          "at": 1.2
+        }
+      ],
+      "duration": 8.425,
+      "say": "Louça com a torneira aberta, quinze minutos: duzentos e quarenta e três litros. Fechando para ensaboar, quarenta e seis."
+    },
+    {
+      "transition": "cut",
+      "bg": {
+        "style": "cardstock",
+        "color": "#1D2F78"
+      },
+      "elements": [
+        {
+          "type": "ransom",
+          "text": "Mais 3 atitudes",
+          "size": 96,
+          "y": 0.13,
+          "at": 0.0
+        },
+        {
+          "type": "checklist",
+          "size": 60,
+          "y": 0.42,
+          "at": 0.4,
+          "step": 1.0,
+          "items": [
+            "Conserte vazamentos",
+            "Varra a calçada, não lave",
+            "Caixa d'água tampada"
+          ]
+        },
+        {
+          "type": "sticker",
+          "emoji": "🦟",
+          "size": 150,
+          "x": 0.82,
+          "y": 0.63,
+          "at": 3.2,
+          "wiggle": false
+        },
+        {
+          "type": "cutstrip",
+          "text": "Contra a dengue também",
+          "size": 46,
+          "y": 0.64,
+          "x": 0.42,
+          "at": 3.0,
+          "dur": 0.6
+        }
+      ],
+      "duration": 5.728,
+      "say": "E mais: conserte vazamentos, varra a calçada em vez de lavar e tampe a caixa d'água."
+    },
+    {
+      "transition": "cut",
+      "bg": {
+        "style": "kraft"
+      },
+      "elements": [
+        {
+          "type": "ransom",
+          "text": "Qual dica você já usa?",
+          "size": 100,
+          "y": 0.2,
+          "at": 0.0
+        },
+        {
+          "type": "comment",
+          "keyword": "ÁGUA",
+          "avatar": "VC",
+          "at": 0.6,
+          "y": 0.46
+        },
+        {
+          "type": "sticker",
+          "emoji": "👇",
+          "size": 140,
+          "x": 0.5,
+          "y": 0.6,
+          "at": 1.8,
+          "wiggle": false
+        }
+      ],
+      "duration": 3.231,
+      "say": "Qual dica você já usa? Comenta aqui!"
+    },
+    {
+      "transition": "cut",
+      "bg": {
+        "color": "claro"
+      },
+      "captions": false,
+      "handle": false,
+      "elements": [
+        {
+          "type": "image",
+          "src": "marca:logos/logo-quadrado-com-slogan.png",
+          "style": "full",
+          "w": 0.95,
+          "y": 0.47,
+          "enter": "zoom"
+        },
+        {
+          "type": "pill",
+          "text": "Segue @aldobolinha",
+          "bg": "azul",
+          "color": "verde",
+          "size": 44,
+          "y": 0.8,
+          "at": 0.8
+        }
+      ],
+      "duration": 2.6
+    }
+  ]
+}

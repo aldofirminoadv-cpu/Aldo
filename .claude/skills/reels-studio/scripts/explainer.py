@@ -25,7 +25,7 @@ from common import die, find_font, hex_to_rgb, probe, require  # noqa: E402
 from animate import (VideoReader, clamp, cover, ease_in_out, ease_out_back,  # noqa: E402
                      ease_out_cubic, paste)
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont  # noqa: E402
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps  # noqa: E402
 import numpy as np  # noqa: E402
 
 W, H = 1080, 1920
@@ -977,7 +977,7 @@ def die_cut(img, border=14, color=(255, 255, 255, 255)):
 def el_sticker(ctx, el, et):
     """Figurinha: emoji ("emoji"), PNG recortado ("src") ou palavra ("text"), com contorno branco e balanço."""
     size = int(el.get("size", 200))
-    k = ("sticker", el.get("emoji"), el.get("src"), el.get("text"), size, el.get("color"))
+    k = ("sticker", el.get("emoji"), el.get("src"), el.get("text"), size, el.get("color"), el.get("bw"))
     if k not in ctx.cache:
         if el.get("emoji"):
             base = emoji_img(ctx, el["emoji"], size)
@@ -987,6 +987,8 @@ def el_sticker(ctx, el, et):
             im = ctx.image(el["src"])
             sc = size / max(im.size)
             base = im.resize((max(1, int(im.width * sc)), max(1, int(im.height * sc))), Image.LANCZOS)
+            if el.get("bw"):                     # recorte P&B, estilo foto de jornal
+                base = to_bw(base)
         else:
             f = ctx.font(int(size * 0.42))
             t = no_emoji(el["text"]).upper()
@@ -1333,24 +1335,198 @@ def el_ring(ctx, el, et):
     return img
 
 
+# ----------------------------------------------------------------- estética de colagem de papel
+PAPER_FONTS = [f for f in ("/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf",
+                           "/usr/share/fonts/truetype/liberation/LiberationSerif-Bold.ttf",
+                           "/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+                           "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+                           "C:/Windows/Fonts/georgiab.ttf", "C:/Windows/Fonts/timesbd.ttf",
+                           "C:/Windows/Fonts/courbd.ttf", "C:/Windows/Fonts/arialbd.ttf") if os.path.exists(f)]
+SERIF_FONT = PAPER_FONTS[0] if PAPER_FONTS else None
+RANSOM_COLORS = ["#F4EFE4", "#E8C547", "#C73428", "#1D2F78", "#222120", "#FFFFFF", "#B2D24B"]
+
+
+def paper_texture(w, h, color, seed=1, fibers=False, strength=8):
+    """Papel: cor + ruído fino + manchas suaves (+ fibras, para papel kraft)."""
+    rng = np.random.default_rng(seed)
+    base = np.full((h, w, 3), color[:3], np.float32)
+    base += rng.normal(0, strength, (h, w, 1))
+    blot = Image.fromarray(rng.integers(0, 255, (max(2, h // 60), max(2, w // 60)), dtype=np.uint8), "L")
+    blot = np.asarray(blot.resize((w, h), Image.BICUBIC).filter(ImageFilter.GaussianBlur(30)), np.float32)
+    base += (blot[..., None] - 128) * 0.06
+    if fibers:
+        fib = rng.normal(0, 1, (h // 2, w // 8)).astype(np.float32)
+        fib = np.asarray(Image.fromarray(((fib + 3) * 40).clip(0, 255).astype(np.uint8)).resize((w, h), Image.BILINEAR),
+                         np.float32)
+        base += (fib[..., None] - 120) * 0.10
+    return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8)).convert("RGBA")
+
+
+def font_file(ctx, name, size):
+    if name == "serif" and SERIF_FONT:
+        return ImageFont.truetype(SERIF_FONT, int(size))
+    return ctx.font(size, "body" if name == "body" else "head")
+
+
+def el_ransom(ctx, el, et):
+    """Letras recortadas de revista: cada letra numa caixinha de cor, fonte e inclinação diferentes."""
+    text = no_emoji(el["text"])
+    size = int(el.get("size", 120))
+    step = float(el.get("step", 0.06))
+    k = ("ransom", text, size, str(el.get("colors")))
+    if k not in ctx.cache:
+        rng = random.Random(el.get("seed", text))
+        cols = [ctx.c(c) for c in el.get("colors", RANSOM_COLORS)]
+        fonts = [ImageFont.truetype(f, size) for f in PAPER_FONTS] + [ctx.font(size)] * 2
+        tiles = []
+        for ch in text:
+            if ch == " ":
+                tiles.append(None)
+                continue
+            f = rng.choice(fonts)
+            bg = rng.choice(cols)
+            lum = 0.3 * bg[0] + 0.59 * bg[1] + 0.11 * bg[2]
+            fg = (34, 33, 32, 255) if lum > 140 else (255, 255, 255, 255)
+            if rng.random() < 0.25 and lum > 140:
+                fg = ctx.c("#C73428")
+            bb = f.getbbox(ch)
+            pw, ph = int(size * rng.uniform(0.12, 0.22)), int(size * rng.uniform(0.08, 0.16))
+            t = paper_texture(bb[2] - bb[0] + pw * 2, int(size * 1.0) + ph * 2, bg, rng.randrange(999), strength=10)
+            ImageDraw.Draw(t).text((t.width / 2, t.height / 2), ch.upper() if el.get("upper", True) else ch,
+                                   font=f, fill=fg, anchor="mm")
+            t = t.rotate(rng.uniform(-8, 8), expand=True, resample=Image.BICUBIC)
+            tiles.append((t, rng.uniform(-0.06, 0.06) * size))
+        # quebra em linhas por palavra
+        words, cur = [], []
+        for tl in tiles:
+            if tl is None:
+                words.append(cur)
+                cur = []
+            else:
+                cur.append(tl)
+        words.append(cur)
+        gap = int(size * 0.32)
+        lines, line, lw = [], [], 0
+        for wd in words:
+            ww = sum(t.width - 6 for t, _ in wd)
+            if line and lw + gap + ww > W * 0.9:
+                lines.append(line)
+                line, lw = [], 0
+            line.append(wd)
+            lw += ww + (gap if lw else 0)
+        lines.append(line)
+        lh = int(size * 1.45)
+        canvas_w = int(W * 0.94)
+        place_list, y, n = [], 0, 0
+        for ln in lines:
+            tot = sum(sum(t.width - 6 for t, _ in wd) for wd in ln) + gap * (len(ln) - 1)
+            x = (canvas_w - tot) / 2
+            for wd in ln:
+                for t, jy in wd:
+                    place_list.append((t, int(x), int(y + jy + (lh - t.height) / 2), n))
+                    x += t.width - 6
+                    n += 1
+                x += gap
+            y += lh
+        ctx.cache[k] = (place_list, canvas_w, int(y + size * 0.3))
+    place_list, cw, chh = ctx.cache[k]
+    img = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
+    sh = Image.new("RGBA", (cw, chh), (0, 0, 0, 0))
+    for t, x, y, n in place_list:
+        lt = et - n * step
+        if lt < 0:
+            continue
+        s = 1.25 if lt < 0.05 else 1.0                       # entra "batendo", sem suavizar (stop-motion)
+        tt = t if s == 1 else t.resize((int(t.width * s), int(t.height * s)))
+        ox, oy = x - (tt.width - t.width) // 2, y - (tt.height - t.height) // 2
+        a = tt.getchannel("A")
+        shadow = Image.new("RGBA", tt.size, (0, 0, 0, 90))
+        shadow.putalpha(a.point(lambda v: v * 90 // 255))
+        sh.alpha_composite(shadow, (max(0, ox + 6), max(0, oy + 8)))
+        img.alpha_composite(tt, (max(0, ox), max(0, oy)))
+    sh.alpha_composite(img)
+    return sh
+
+
+def el_cutstrip(ctx, el, et):
+    """Tesoura recortando uma tira de papel com a manchete; depois a tira "solta" do papel."""
+    text = no_emoji(el["text"])
+    size = int(el.get("size", 70))
+    dur = float(el.get("dur", 1.1))
+    k = ("cutstrip", text, size, el.get("color"), el.get("font", "serif"))
+    if k not in ctx.cache:
+        f = font_file(ctx, el.get("font", "serif"), size)
+        lines = wrap(f, text, W * 0.78)
+        lh = int(size * 1.2)
+        sw, shh = int(W * 0.86), lh * len(lines) + int(size * 0.9)
+        strip = paper_texture(sw, shh, ctx.c(el.get("color", "#F4EFE4")), 7, strength=6)
+        d = ImageDraw.Draw(strip)
+        for n, ln in enumerate(lines):
+            d.text((sw / 2, size * 0.45 + n * lh + lh / 2), ln, font=f, fill=ctx.c(el.get("text_color", "#1B1B1B")),
+                   anchor="mm")
+        ctx.cache[k] = strip
+    strip = ctx.cache[k]
+    pad = 90
+    img = Image.new("RGBA", (strip.width + pad * 2, strip.height + pad * 2), (0, 0, 0, 0))
+    p = clamp(et / dur)
+    perim = 2 * (strip.width + strip.height)
+    if p < 1:
+        img.alpha_composite(strip, (pad, pad))
+        d = ImageDraw.Draw(img)
+        x0, y0, x1, y1 = pad - 8, pad - 8, pad + strip.width + 8, pad + strip.height + 8
+        pts = [(x0, y1), (x1, y1), (x1, y0), (x0, y0), (x0, y1)]       # contorno pontilhado
+        for a, b in zip(pts, pts[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            for s0 in range(0, int(L), 28):
+                u0, u1 = s0 / L, min(1, (s0 + 14) / L)
+                d.line((a[0] + (b[0] - a[0]) * u0, a[1] + (b[1] - a[1]) * u0,
+                        a[0] + (b[0] - a[0]) * u1, a[1] + (b[1] - a[1]) * u1), fill=(30, 30, 30, 200), width=4)
+        dist, pos = p * perim, None                                   # tesoura percorre o contorno
+        for a, b in zip(pts, pts[1:]):
+            L = math.hypot(b[0] - a[0], b[1] - a[1])
+            if dist <= L:
+                pos = (a[0] + (b[0] - a[0]) * dist / L, a[1] + (b[1] - a[1]) * dist / L)
+                break
+            dist -= L
+        sc = emoji_img(ctx, "✂️", 120)
+        if sc is not None and pos:
+            snip = 8 * math.sin(et * 40)
+            sc2 = sc.rotate(snip, expand=True, resample=Image.BICUBIC)
+            img.alpha_composite(sc2, (int(pos[0] - sc2.width / 2), int(pos[1] - sc2.height / 2)))
+        return img
+    lift = clamp((et - dur) / 0.2)
+    st = shadow_cached(ctx, strip, ("cutstrip", k), 14, (0, 14), 150)
+    st = st.rotate(float(el.get("angle", -3)) * lift, expand=True, resample=Image.BICUBIC)
+    img = Image.new("RGBA", (st.width + 40, st.height + 80), (0, 0, 0, 0))
+    img.alpha_composite(st, (20, int(40 - 30 * lift)))
+    return img
+
+
+def to_bw(im):
+    a = im.getchannel("A")
+    g = ImageOps.autocontrast(im.convert("L"), cutoff=1)
+    out = Image.merge("RGBA", (g, g, g, a))
+    return out
+
+
 RENDER = {"title": el_title, "text": el_text, "pill": el_pill, "stamp": el_stamp, "image": el_image,
           "counter": el_counter, "flow": el_flow, "timeline": el_timeline, "quote": el_quote,
           "comment": el_comment, "chat": el_chat, "checklist": el_checklist, "chart": el_chart,
           "scoreboard": el_scoreboard, "split": el_split, "reticle": el_reticle, "arrow": el_arrow,
           "video": el_video, "sticker": el_sticker, "collage": el_collage, "scribble": el_scribble,
           "phone": el_phone, "post": el_post, "pins": el_pins, "calendar": el_calendar, "icons": el_icons,
-          "ring": el_ring}
+          "ring": el_ring, "ransom": el_ransom, "cutstrip": el_cutstrip}
 FULLSCREEN = {"split", "reticle", "arrow", "collage", "scribble", "pins"}
 DEFAULT_ENTER = {"title": "pop", "text": "slide_up", "pill": "slide_up", "stamp": "stamp", "image": "pop",
                  "counter": "pop", "flow": "none", "timeline": "none", "quote": "slide_up", "comment": "slide_up",
                  "chat": "none", "checklist": "none", "chart": "fade", "scoreboard": "slide_down", "split": "none",
                  "reticle": "none", "arrow": "none", "video": "pop", "sticker": "pop", "collage": "none",
                  "scribble": "none", "phone": "slide_up", "post": "pop", "pins": "none", "calendar": "none",
-                 "icons": "none", "ring": "pop"}
+                 "icons": "none", "ring": "pop", "ransom": "none", "cutstrip": "none"}
 DEFAULT_Y = {"title": 0.2, "text": 0.32, "pill": 0.31, "stamp": 0.5, "image": 0.5, "counter": 0.5, "flow": 0.52,
              "timeline": 0.52, "quote": 0.55, "comment": 0.62, "chat": 0.52, "checklist": 0.5, "chart": 0.55,
              "scoreboard": 0.1, "video": 0.5, "sticker": 0.5, "phone": 0.52, "post": 0.5, "calendar": 0.45,
-             "icons": 0.5, "ring": 0.48}
+             "icons": 0.5, "ring": 0.48, "ransom": 0.3, "cutstrip": 0.3}
 
 
 # =================================================================== renderizador
@@ -1453,6 +1629,23 @@ class Explainer:
         lines.append(line)
         y = H * float(cap.get("y", 0.76))
         d = ImageDraw.Draw(img)
+        if cap.get("style") == "box":             # tira de papel branca, palavra falada com marca vermelha
+            sp = f.getlength(" ")
+            for ln in lines:
+                total = sum(widths[k] for k in ln) + sp * (len(ln) - 1)
+                x = (W - total) / 2
+                d.rectangle((x - 26, y - size * 0.18, x + total + 26, y + size * 1.12), fill=self.ctx.c(cap.get("box_color", "#F4EFE4")))
+                for k in ln:
+                    g = group[k]
+                    active = g["t0"] <= t < g["t1"]
+                    ff = fa if active else f
+                    if active:
+                        d.rectangle((x - 8, y - size * 0.06, x + widths[k] + 8, y + size * 1.02),
+                                    fill=self.ctx.c(cap.get("mark", "#C73428")))
+                    d.text((x, y), texts[k], font=ff, fill=(255, 255, 255, 255) if active else (27, 27, 27, 255))
+                    x += widths[k] + sp
+                y += size * 1.3
+            return
         for ln in lines:
             total = sum(widths[k] for k in ln) + f.getlength(" ") * (len(ln) - 1)
             x = (W - total) / 2
@@ -1521,7 +1714,11 @@ class Explainer:
         return img
 
     def styled_bg(self, style, bg, lt):
-        k = ("bgstyle", style, str(bg.get("colors")))
+        k = ("bgstyle", style, str(bg.get("colors")), str(bg.get("color")), bg.get("masthead"))
+        if style in ("kraft", "cardstock", "lined", "newspaper"):
+            if k not in self.ctx.cache:
+                self.ctx.cache[k] = self.paper_bg(style, bg)
+            return self.ctx.cache[k].copy()
         if style == "paper":                      # papel creme com meio-tom (estilo retrô/editorial)
             if k not in self.ctx.cache:
                 base = np.full((H, W, 3), hex_to_rgb(bg.get("color", "#E9E2CF")), np.float32)
@@ -1559,6 +1756,47 @@ class Explainer:
             arr = (a * (1 - t) + b * t).repeat(W, axis=1).astype(np.uint8)
             self.ctx.cache[k] = Image.fromarray(arr).convert("RGBA")
         return self.ctx.cache[k].copy()
+
+    def paper_bg(self, style, bg):
+        c = self.ctx.c
+        if style == "kraft":                      # papel pardo com fibras
+            return paper_texture(W, H, c(bg.get("color", "#B58B5B")), 3, fibers=True, strength=9)
+        if style == "cardstock":                  # cartolina colorida (amarelo, azul, vermelho...)
+            return paper_texture(W, H, c(bg.get("color", "#E8C547")), 5, strength=9)
+        if style == "lined":                      # folha de caderno
+            im = paper_texture(W, H, c(bg.get("color", "#F7F4EA")), 4, strength=5)
+            d = ImageDraw.Draw(im)
+            for y in range(220, H, 66):
+                d.line((0, y, W, y), fill=(120, 160, 210, 150), width=3)
+            d.line((150, 0, 150, H), fill=(220, 90, 90, 170), width=4)
+            return im
+        # newspaper: página de jornal com cabeçalho e colunas de texto
+        im = paper_texture(W, H, c(bg.get("color", "#E9E3D3")), 6, strength=7)
+        d = ImageDraw.Draw(im)
+        ink = (34, 33, 32, 255)
+        f = font_file(self.ctx, "serif", 96)
+        d.text((W / 2, 120), bg.get("masthead", "O Diário de Hoje"), font=f, fill=ink, anchor="mm")
+        d.line((50, 190, W - 50, 190), fill=ink, width=5)
+        d.line((50, 202, W - 50, 202), fill=ink, width=2)
+        fs = font_file(self.ctx, "serif", 28)
+        d.text((W / 2, 232), bg.get("edition", "EDIÇÃO EXTRA"), font=fs, fill=ink, anchor="mm")
+        d.line((50, 262, W - 50, 262), fill=ink, width=2)
+        rng = random.Random(9)
+        cols = 3
+        cw = (W - 100 - 40 * (cols - 1)) / cols
+        for ci in range(cols):
+            x0 = 50 + ci * (cw + 40)
+            y = 300
+            while y < H - 40:
+                if rng.random() < 0.06:
+                    y += 50
+                    continue
+                ln = cw * (rng.uniform(0.55, 1.0) if rng.random() < 0.15 else 1.0)
+                d.rectangle((x0, y, x0 + ln, y + 10), fill=(60, 58, 55, 110))
+                y += 24
+            if ci < cols - 1:
+                d.line((x0 + cw + 20, 300, x0 + cw + 20, H - 40), fill=(60, 58, 55, 120), width=1)
+        return im
 
     def camera(self, sc, img, lt):
         """Movimento de câmera na cena: "camera" (keyframes de zoom/posição) e "punch" (zoom seco em batidas)."""
@@ -1616,6 +1854,10 @@ class Explainer:
             return
         p = clamp(et / float(el.get("enter_time", 0.35)))
         dx = dy = 0
+        sm = self.s.get("stopmotion")
+        if sm and el.get("boil", True) and el["type"] not in FULLSCREEN:
+            rnd = random.Random(hash((id(el), int(et * float(sm) + 0.5))))
+            dx, dy = rnd.uniform(-3.5, 3.5), rnd.uniform(-3.5, 3.5)
         s = 1.0
         if enter == "pop":
             s = ease_out_back(p)
@@ -1745,8 +1987,18 @@ class Explainer:
                 i = k
                 break
         lt = t - self.starts[i]
-        img = self.render_scene(i, lt)
-        img = self.transition(i, lt, img)
+        sm = self.s.get("stopmotion")
+        if sm:                                    # stop-motion: imagem muda só 12x por segundo (legenda segue fluida)
+            lt = math.floor(lt * float(sm) + 1e-6) / float(sm)
+            key = (i, round(lt, 4))
+            if getattr(self, "_sm_key", None) == key:
+                img = self._sm_img.copy()
+            else:
+                img = self.transition(i, lt, self.render_scene(i, lt))
+                self._sm_key, self._sm_img = key, img.copy()
+        else:
+            img = self.render_scene(i, lt)
+            img = self.transition(i, lt, img)
         if self.s.get("grain"):
             img = self.grain(img, t)
         if self.scenes[i].get("captions", True):
@@ -1800,6 +2052,12 @@ class Explainer:
                            for k in range(len(items))]
                 elif ty == "scribble":
                     ev.append(("scribble", t, float(el.get("dur", 0.45))))
+                elif ty == "cutstrip":
+                    dur = float(el.get("dur", 1.1))
+                    ev += [("snip", t + k * 0.16, 0.08) for k in range(int(dur / 0.16))] + [("pop", t + dur, 0.15)]
+                elif ty == "ransom":
+                    n = len(el["text"].replace(" ", ""))
+                    ev += [("tick", t + k * float(el.get("step", 0.06)), 0.05) for k in range(0, n, 2)]
         return ev
 
     def close(self):
@@ -1814,6 +2072,7 @@ SFX = {
     "tick": "anoisesrc=d={d}:c=white:a=0.5,highpass=f=3000,afade=t=out:st=0.005:d={d},volume=0.6",
     "type": "anoisesrc=d={d}:c=white:a=0.6,bandpass=f=2500:w=1500,afade=t=out:st=0.005:d={d},volume=0.7",
     "glitch": "anoisesrc=d={d}:c=white:a=0.4,bandpass=f=1200:w=800,tremolo=f=30:d=0.9,volume=0.5",
+    "snip": "anoisesrc=d={d}:c=white:a=0.8,highpass=f=2500,afade=t=out:st=0.005:d={d},volume=0.9",
     "scribble": "anoisesrc=d={d}:c=pink:a=0.5,bandpass=f=3500:w=2500,tremolo=f=14:d=0.7,afade=t=out:st={h}:d={h},volume=0.5",
 }
 

@@ -49,3 +49,9 @@ Qual dica você já usa? Comenta aqui 👇
 Fonte dos números: Embasa.
 
 #AldoBolinha #MataDeSaoJoao #EconomiaDeAgua #Verao #Embasa #Sustentabilidade
+
+---
+# 03 — Versão colagem de papel (38 s), mesma narração e dados da 02
+Estilo aprendido do anúncio de @thiagoalvesia: página de jornal, papel kraft, caderno, cartolina, letras de revista,
+tesoura recortando a manchete, stop-motion e legenda em tira de papel. Roteiro: `narrado/03_economia_agua_colagem.json`
+(reaproveita a voz, as palavras e a trilha da 02). Legenda do post: a mesma da 02.
