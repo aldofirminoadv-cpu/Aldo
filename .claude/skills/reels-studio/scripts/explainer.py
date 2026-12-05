@@ -1509,24 +1509,231 @@ def to_bw(im):
     return out
 
 
+# ----------------------------------------------------------------- interface "flat" (referência: @ninja.automacoes)
+def el_prompt(ctx, el, et):
+    """Barra de pedido (estilo assistente de IA) digitando a frase; botão de enviar acende no fim."""
+    text = no_emoji(el.get("text", ""))
+    w, h = int(el.get("width", 940)), 132
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=(255, 255, 255, 255), outline=(220, 220, 228, 255), width=3)
+    t0, dur = float(el.get("type_delay", 0.3)), float(el.get("type_time", 1.6))
+    n = int(len(text) * clamp((et - t0) / dur))
+    f = ctx.font(int(el.get("size", 44)), "body")
+    while f.size > 24 and f.getlength(text) > w - 220:
+        f = ctx.font(f.size - 2, "body")
+    cursor = "|" if n < len(text) and int(et * 2.5) % 2 == 0 else ""
+    shown = text[:n] + cursor if n else el.get("placeholder", "Pergunte qualquer coisa")
+    d.text((54, h / 2), shown, font=f, anchor="lm", fill=(17, 17, 17, 255) if n else (150, 150, 160, 255))
+    done = n >= len(text)
+    r = int(42 * (1 + (0.1 * math.sin(et * 10) if done else 0)))
+    bx, by = w - 72, h // 2
+    d.ellipse((bx - r, by - r, bx + r, by + r), fill=ctx.c(el.get("color", "#0055FF")) if done else (200, 200, 210, 255))
+    d.polygon([(bx - 15, by + 2), (bx, by - 15), (bx + 15, by + 2)], fill=(255, 255, 255, 255))
+    d.line((bx, by - 8, bx, by + 16), fill=(255, 255, 255, 255), width=7)
+    return shadowed(img, 20, (0, 12), 80)
+
+
+def el_pricetag(ctx, el, et):
+    """Etiqueta de preço/afirmação que é riscada em vermelho (gancho contrário: "não venda, use assim")."""
+    title, price = no_emoji(el.get("text", "À VENDA")), no_emoji(el.get("price", ""))
+    ft, fp = ctx.font(int(el.get("size", 64))), ctx.font(int(el.get("size", 64) * 1.5))
+    w = int(max(ft.getlength(title), fp.getlength(price)) + 140)
+    h = int(ft.size * 1.6 + (fp.size * 1.3 if price else 0) + 40)
+    img = Image.new("RGBA", (w + 60, h + 60), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((30, 30, 30 + w, 30 + h), 26, fill=ctx.c(el.get("bg", "#FFD700")), outline=(17, 17, 17, 255), width=5)
+    d.ellipse((60, 30 + h / 2 - 14, 88, 30 + h / 2 + 14), fill=(255, 255, 255, 255), outline=(17, 17, 17, 255), width=4)
+    d.text((30 + w / 2 + 20, 30 + ft.size * 0.9), title, font=ft, anchor="mm", fill=(17, 17, 17, 255))
+    if price:
+        d.text((30 + w / 2 + 20, 30 + ft.size * 1.6 + fp.size * 0.6), price, font=fp, anchor="mm", fill=(17, 17, 17, 255))
+    p = clamp((et - float(el.get("strike_at", 0.6))) / 0.3)
+    if p > 0:
+        for k, (a, b) in enumerate((((10, 30 + h * 0.15), (w + 50, 30 + h * 0.85)), ((10, 30 + h * 0.85), (w + 50, 30 + h * 0.15)))):
+            pk = clamp(p * 2 - k)
+            if pk > 0 and (k == 0 or el.get("x_mark", True)):
+                d.line((a[0], a[1], a[0] + (b[0] - a[0]) * pk, a[1] + (b[1] - a[1]) * pk), fill=ctx.c("#E23B2A"), width=16)
+    return img.rotate(float(el.get("angle", -4)), expand=True, resample=Image.BICUBIC)
+
+
+def el_gauge(ctx, el, et):
+    """Velocímetro: ponteiro vai de "LENTO" ao valor final, com número contando."""
+    size = int(el.get("size", 560))
+    v = clamp(float(el.get("value", 90)) / 100) * ease_out_back(clamp(et / float(el.get("dur", 1.2))))
+    img = Image.new("RGBA", (size, int(size * 0.78)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    wd = int(size * 0.09)
+    box = (wd, wd, size - wd, size - wd)
+    segs = [("#E23B2A", 180, 240), ("#FFD700", 240, 300), ("#22C55E", 300, 360)]
+    for col, a0, a1 in segs:
+        d.arc(box, a0, a1, fill=ctx.c(col), width=wd)
+    cx, cy = size / 2, size / 2
+    ang = math.radians(180 + 180 * clamp(v, 0, 1.05))
+    L = size * 0.36
+    d.line((cx, cy, cx + L * math.cos(ang), cy + L * math.sin(ang)), fill=ctx.c(el.get("needle", "text")), width=14)
+    d.ellipse((cx - 26, cy - 26, cx + 26, cy + 26), fill=ctx.c(el.get("needle", "text")))
+    fl = ctx.font(int(size * 0.06), "body")
+    d.text((wd, cy + 30), no_emoji(el.get("low", "LENTO")), font=fl, fill=ctx.c("muted"))
+    d.text((size - wd, cy + 30), no_emoji(el.get("high", "RÁPIDO")), font=fl, fill=ctx.c("muted"), anchor="ra")
+    label = el.get("label") or f"{v * float(el.get('max', 100)):.0f}{el.get('suffix', '')}"
+    d.text((cx, cy + size * 0.16), no_emoji(label), font=ctx.font(int(size * 0.13)), anchor="mm", fill=ctx.c("text"))
+    return img
+
+
+def el_step(ctx, el, et):
+    """Passo numerado ("1  ABRA O APLICATIVO") — bolinha azul com número + cartão branco."""
+    n, text = str(el.get("n", 1)), no_emoji(el.get("text", "")).upper()
+    f = ctx.font(int(el.get("size", 50)))
+    w, h = int(f.getlength(text) + 200), int(f.size * 2.2)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), h // 2, fill=ctx.c(el.get("bg", "#FFFFFF")), outline=(17, 17, 17, 255), width=4)
+    d.ellipse((12, 12, h - 12, h - 12), fill=ctx.c(el.get("color", "#0055FF")))
+    d.text((h / 2, h / 2), n, font=f, anchor="mm", fill=(255, 255, 255, 255))
+    d.text((h + 20, h / 2), text, font=f, anchor="lm", fill=(17, 17, 17, 255))
+    return shadowed(img, 14, (0, 10), 70)
+
+
+def el_badge(ctx, el, et):
+    """Selo flutuante curto ("SÓ VOCÊ DIGITA", "ACHOU SOZINHO") que balança de leve."""
+    text = no_emoji(el.get("text", "")).upper()
+    f = ctx.font(int(el.get("size", 40)))
+    w, h = int(f.getlength(text) + 70), int(f.size * 1.9)
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), 18, fill=ctx.c(el.get("bg", "#111111")))
+    d.text((w / 2, h / 2), text, font=f, anchor="mm", fill=ctx.c(el.get("color", "#FFD700")))
+    ang = float(el.get("angle", 3)) + math.sin(et * 3) * 2
+    return shadowed(img, 12, (0, 8), 80).rotate(ang, expand=True, resample=Image.BICUBIC)
+
+
+def avatar_circle(ctx, el, size):
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    if el.get("avatar"):
+        a = cover(ctx.image(el["avatar"]), size, size)
+        img.paste(a, (0, 0), rounded_mask((size, size), size // 2))
+    else:
+        d = ImageDraw.Draw(img)
+        d.ellipse((0, 0, size - 1, size - 1), fill=ctx.c("accent"))
+        ini = "".join(p[0] for p in el.get("handle", "@").strip("@").replace(".", " ").replace("_", " ").split()[:2]).upper()
+        d.text((size / 2, size / 2), ini or "@", font=ctx.font(int(size * 0.38)), anchor="mm", fill=ctx.c("ink"))
+    return img
+
+
+def el_profile(ctx, el, et):
+    """Tela de perfil com botão SEGUIR sendo tocado (CTA de seguir no meio do vídeo)."""
+    w, h = 900, 620
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), 48, fill=(255, 255, 255, 255))
+    img.alpha_composite(avatar_circle(ctx, el, 200), (60, 60))
+    fh, fb, fs = ctx.font(46), ctx.font(36, "body"), ctx.font(30, "body")
+    d.text((300, 90), no_emoji(el.get("handle", "@perfil")), font=fh, fill=(17, 17, 17, 255))
+    stats = el.get("stats", [])          # só números reais; sem stats mostra o nome
+    if not stats and el.get("name"):
+        d.text((300, 170), no_emoji(el["name"]), font=fb, fill=(60, 60, 70, 255))
+    for i, (lab, val) in enumerate(stats):
+        x = 300 + i * 190
+        d.text((x, 170), str(val), font=fb, fill=(17, 17, 17, 255))
+        d.text((x, 214), lab, font=fs, fill=(110, 110, 120, 255))
+    d.text((60, 300), no_emoji(el.get("bio", "")), font=fs, fill=(60, 60, 70, 255))
+    tap = float(el.get("tap_at", 0.9))
+    followed = et >= tap + 0.15
+    press = 0.94 if tap <= et < tap + 0.15 else 1.0
+    bx0, by0, bx1, by1 = 60, 420, w - 60, 540
+    cxm, cym = (bx0 + bx1) / 2, (by0 + by1) / 2
+    hw, hh = (bx1 - bx0) / 2 * press, (by1 - by0) / 2 * press
+    d.rounded_rectangle((cxm - hw, cym - hh, cxm + hw, cym + hh), 24,
+                        fill=(239, 239, 244, 255) if followed else ctx.c(el.get("color", "#0055FF")))
+    d.text((cxm, cym), "SEGUINDO" if followed else no_emoji(el.get("button", "SEGUIR")),
+           font=ctx.font(44), anchor="mm", fill=(17, 17, 17, 255) if followed else (255, 255, 255, 255))
+    if et < tap + 0.5:                                    # dedo/círculo de toque
+        k = clamp((et - (tap - 0.5)) / 0.5)
+        fx, fy = cxm + (1 - k) * 260, cym + (1 - k) * 220
+        r = 34 + (12 if tap <= et < tap + 0.15 else 0)
+        d.ellipse((fx - r, fy - r, fx + r, fy + r), fill=(17, 17, 17, 90), outline=(255, 255, 255, 230), width=5)
+    return shadowed(img, 24, (0, 16), 90)
+
+
+def el_dm(ctx, el, et):
+    """Mensagem direta sendo enviada para um amigo ("Manda pra um parceiro") — CTA de compartilhar."""
+    w, h = 900, 520
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), 44, fill=(255, 255, 255, 255))
+    fh, fb = ctx.font(40), ctx.font(36, "body")
+    d.text((50, 50), no_emoji(el.get("title", "Enviar para")), font=fh, fill=(17, 17, 17, 255))
+    names = el.get("names", ["Parceiro", "Família", "Grupo do bairro"])
+    sel = int(el.get("select", 0))
+    for i, nm in enumerate(names[:3]):
+        y = 140 + i * 100
+        ImageDraw.Draw(img).ellipse((50, y, 120, y + 70), fill=ctx.c(["#0055FF", "#E25C38", "#22C55E"][i % 3]))
+        d.text((85, y + 35), nm[:1].upper(), font=fh, anchor="mm", fill=(255, 255, 255, 255))
+        d.text((150, y + 35), no_emoji(nm), font=fb, anchor="lm", fill=(17, 17, 17, 255))
+        on = i == sel and et > 0.5
+        d.ellipse((w - 110, y + 10, w - 60, y + 60), outline=(180, 180, 190, 255), width=4,
+                  fill=ctx.c("#0055FF") if on else None)
+    sent = et > float(el.get("send_at", 1.2))
+    d.rounded_rectangle((50, h - 100, w - 50, h - 30), 20, fill=(34, 197, 94, 255) if sent else ctx.c("#0055FF"))
+    d.text((w / 2, h - 65), "ENVIADO" if sent else no_emoji(el.get("button", "ENVIAR")), font=fh, anchor="mm",
+           fill=(255, 255, 255, 255))
+    return shadowed(img, 24, (0, 16), 90)
+
+
+def el_terminal(ctx, el, et):
+    """Janela estilo computador (3 bolinhas) com linhas aparecendo e marcando ✓ — "o sistema resolveu"."""
+    lines = [no_emoji(x) for x in el.get("lines", [])]
+    w = int(el.get("width", 920))
+    fm = ImageFont.truetype(next((p for p in ("/usr/share/fonts/truetype/liberation/LiberationMono-Bold.ttf",
+                                              "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+                                              "C:/Windows/Fonts/courbd.ttf") if os.path.exists(p)), ctx.font_body), 34)
+    h = 110 + 64 * max(1, len(lines)) + 30
+    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    dark = el.get("dark", True)
+    d.rounded_rectangle((0, 0, w - 1, h - 1), 28, fill=(20, 22, 28, 255) if dark else (255, 255, 255, 255),
+                        outline=(60, 64, 72, 255) if dark else (220, 220, 228, 255), width=3)
+    for i, c in enumerate(("#FF5F57", "#FEBC2E", "#28C840")):
+        d.ellipse((30 + i * 44, 28, 58 + i * 44, 56), fill=ctx.c(c))
+    if el.get("title"):
+        d.text((w / 2, 42), no_emoji(el["title"]), font=ctx.font(28, "body"), anchor="mm", fill=(150, 150, 160, 255))
+    step = float(el.get("step", 0.45))
+    txt = (235, 235, 240, 255) if dark else (17, 17, 17, 255)
+    for i, ln in enumerate(lines):
+        t0 = 0.3 + i * step
+        if et < t0:
+            break
+        y = 110 + i * 64
+        n = int(len(ln) * clamp((et - t0) / (step * 0.7)))
+        d.text((40, y), "> " + ln[:n], font=fm, fill=txt)
+        if et > t0 + step * 0.8:
+            d.text((w - 60, y), "OK", font=fm, fill=ctx.c("#22C55E"), anchor="ra")
+    return shadowed(img, 22, (0, 14), 100)
+
+
 RENDER = {"title": el_title, "text": el_text, "pill": el_pill, "stamp": el_stamp, "image": el_image,
           "counter": el_counter, "flow": el_flow, "timeline": el_timeline, "quote": el_quote,
           "comment": el_comment, "chat": el_chat, "checklist": el_checklist, "chart": el_chart,
           "scoreboard": el_scoreboard, "split": el_split, "reticle": el_reticle, "arrow": el_arrow,
           "video": el_video, "sticker": el_sticker, "collage": el_collage, "scribble": el_scribble,
           "phone": el_phone, "post": el_post, "pins": el_pins, "calendar": el_calendar, "icons": el_icons,
-          "ring": el_ring, "ransom": el_ransom, "cutstrip": el_cutstrip}
+          "ring": el_ring, "ransom": el_ransom, "cutstrip": el_cutstrip,
+          "prompt": el_prompt, "pricetag": el_pricetag, "gauge": el_gauge, "step": el_step, "badge": el_badge,
+          "profile": el_profile, "dm": el_dm, "terminal": el_terminal}
 FULLSCREEN = {"split", "reticle", "arrow", "collage", "scribble", "pins"}
 DEFAULT_ENTER = {"title": "pop", "text": "slide_up", "pill": "slide_up", "stamp": "stamp", "image": "pop",
                  "counter": "pop", "flow": "none", "timeline": "none", "quote": "slide_up", "comment": "slide_up",
                  "chat": "none", "checklist": "none", "chart": "fade", "scoreboard": "slide_down", "split": "none",
                  "reticle": "none", "arrow": "none", "video": "pop", "sticker": "pop", "collage": "none",
                  "scribble": "none", "phone": "slide_up", "post": "pop", "pins": "none", "calendar": "none",
-                 "icons": "none", "ring": "pop", "ransom": "none", "cutstrip": "none"}
+                 "icons": "none", "ring": "pop", "ransom": "none", "cutstrip": "none", "prompt": "slide_up",
+                 "pricetag": "pop", "gauge": "pop", "step": "slide_left", "badge": "pop", "profile": "slide_up",
+                 "dm": "slide_up", "terminal": "pop"}
 DEFAULT_Y = {"title": 0.2, "text": 0.32, "pill": 0.31, "stamp": 0.5, "image": 0.5, "counter": 0.5, "flow": 0.52,
              "timeline": 0.52, "quote": 0.55, "comment": 0.62, "chat": 0.52, "checklist": 0.5, "chart": 0.55,
              "scoreboard": 0.1, "video": 0.5, "sticker": 0.5, "phone": 0.52, "post": 0.5, "calendar": 0.45,
-             "icons": 0.5, "ring": 0.48, "ransom": 0.3, "cutstrip": 0.3}
+             "icons": 0.5, "ring": 0.48, "ransom": 0.3, "cutstrip": 0.3, "prompt": 0.78,
+             "pricetag": 0.42, "gauge": 0.45, "step": 0.4, "badge": 0.3, "profile": 0.5, "dm": 0.5, "terminal": 0.5}
 
 
 # =================================================================== renderizador
@@ -1654,6 +1861,11 @@ class Explainer:
                 active = g["t0"] <= t < g["t1"]
                 spoken = t >= g["t0"]
                 col = self.ctx.c("accent") if active else (self.ctx.c("text") if spoken else self.ctx.c("text", 150))
+                kws = [strip_word(k).lower() for k in cap.get("keywords", [])]
+                kw = strip_word(g["w"]).lower()
+                if kw in kws and spoken:          # palavras-chave sempre coloridas (azul/amarelo, estilo viral)
+                    kc = cap.get("keyword_colors", ["#FFD700", "#3D8BFF"])
+                    col = self.ctx.c(kc[kws.index(kw) % len(kc)])
                 ff = fa if active else f
                 dy = -size * 0.04 if active else 0
                 d.text((x, y + dy), texts[k], font=ff, fill=col, stroke_width=7, stroke_fill=(0, 0, 0, 255))
@@ -1715,6 +1927,17 @@ class Explainer:
 
     def styled_bg(self, style, bg, lt):
         k = ("bgstyle", style, str(bg.get("colors")), str(bg.get("color")), bg.get("masthead"))
+        if style in ("dots", "solid"):            # "dots": fundo claro pontilhado das telas de app (flat UI)
+            if k not in self.ctx.cache:
+                im = Image.new("RGBA", (W, H), self.ctx.c(bg.get("color", "#F5F3ED")))
+                if style == "dots":
+                    d = ImageDraw.Draw(im)
+                    dot = self.ctx.c(bg.get("dot", "#000000"), int(bg.get("dot_alpha", 34)))
+                    for y in range(22, H, 44):
+                        for x in range(22, W, 44):
+                            d.ellipse((x - 3, y - 3, x + 3, y + 3), fill=dot)
+                self.ctx.cache[k] = im
+            return self.ctx.cache[k].copy()
         if style in ("kraft", "cardstock", "lined", "newspaper"):
             if k not in self.ctx.cache:
                 self.ctx.cache[k] = self.paper_bg(style, bg)

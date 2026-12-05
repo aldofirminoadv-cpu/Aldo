@@ -1,0 +1,185 @@
+{
+  "fps": 30,
+  "handle": "@aldobolinha",
+  "theme": "aldo",
+  "captions": {
+    "chunk": 3,
+    "y": 0.86,
+    "size": 60,
+    "keywords": [
+      "bairro",
+      "mensagem",
+      "foto",
+      "BAIRRO"
+    ],
+    "words": "narrado_palavras.json"
+  },
+  "progress_bar": true,
+  "scenes": [
+    {
+      "duration": 3.163,
+      "bg": {
+        "style": "dots"
+      },
+      "punch": [
+        1.2
+      ],
+      "say": "Pare de esperar a próxima eleição para ser ouvido.",
+      "elements": [
+        {
+          "type": "pricetag",
+          "text": "ESPERAR A ELEIÇÃO",
+          "price": "pra ser ouvido",
+          "size": 66,
+          "y": 0.36,
+          "strike_at": 1.0
+        },
+        {
+          "type": "badge",
+          "text": "Tem jeito mais rápido",
+          "x": 0.5,
+          "y": 0.62,
+          "at": 1.6,
+          "angle": -3
+        }
+      ]
+    },
+    {
+      "duration": 6.218,
+      "transition": "whip",
+      "bg": {
+        "style": "dots"
+      },
+      "say": "O gabinete de Aldo Bolinha recebe pedidos de qualquer bairro de Mata de São João. Funciona assim.",
+      "elements": [
+        {
+          "type": "title",
+          "text": "Fale com o gabinete em 3 passos",
+          "size": 92,
+          "y": 0.16,
+          "color": "#111111",
+          "highlight": [
+            "3"
+          ],
+          "stroke": 0
+        },
+        {
+          "type": "step",
+          "n": 1,
+          "text": "Mande uma mensagem",
+          "y": 0.36,
+          "at": 1.4
+        },
+        {
+          "type": "step",
+          "n": 2,
+          "text": "Diga o seu bairro",
+          "y": 0.48,
+          "at": 2.4
+        },
+        {
+          "type": "step",
+          "n": 3,
+          "text": "Envie uma foto",
+          "y": 0.6,
+          "at": 3.4
+        }
+      ]
+    },
+    {
+      "duration": 5.822,
+      "transition": "zoom",
+      "bg": {
+        "style": "dots"
+      },
+      "say": "Escreva do seu jeito, como se estivesse conversando. A equipe organiza e encaminha.",
+      "elements": [
+        {
+          "type": "terminal",
+          "title": "pedido.txt",
+          "y": 0.38,
+          "lines": [
+            "Pedido recebido",
+            "Bairro identificado",
+            "Encaminhado ao setor",
+            "Retorno ao morador"
+          ],
+          "step": 0.7
+        },
+        {
+          "type": "prompt",
+          "text": "Poste apagado na minha rua",
+          "y": 0.74,
+          "at": 0.3,
+          "type_time": 1.4
+        },
+        {
+          "type": "badge",
+          "text": "Só você escreve",
+          "x": 0.74,
+          "y": 0.62,
+          "at": 2.0,
+          "bg": "#0055FF",
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "duration": 3.262,
+      "transition": "slide",
+      "bg": {
+        "style": "solid",
+        "color": "#0055FF"
+      },
+      "say": "Siga o perfil para acompanhar o trabalho no seu bairro.",
+      "elements": [
+        {
+          "type": "profile",
+          "handle": "@aldobolinha",
+          "name": "Vereador · Mata de São João",
+          "bio": "Trabalho de perto, bairro por bairro.",
+          "y": 0.48,
+          "tap_at": 1.6
+        },
+        {
+          "type": "title",
+          "text": "Segue aí",
+          "size": 110,
+          "y": 0.18,
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "duration": 4.939,
+      "transition": "whip",
+      "bg": {
+        "style": "dots"
+      },
+      "say": "Manda esse vídeo para quem precisa. E comenta BAIRRO que a equipe responde.",
+      "elements": [
+        {
+          "type": "dm",
+          "title": "Manda pra quem precisa",
+          "names": [
+            "Vizinho",
+            "Família",
+            "Grupo do bairro"
+          ],
+          "select": 2,
+          "send_at": 1.6,
+          "y": 0.42
+        },
+        {
+          "type": "comment",
+          "y": 0.76,
+          "at": 2.2,
+          "keyword": "BAIRRO"
+        }
+      ]
+    }
+  ],
+  "narration": "narrado_voz.m4a",
+  "music_volume": 0.15,
+  "music": "trilha.m4a"
+}

@@ -1,0 +1,17 @@
+{
+  "video": "minha_fala.mp4",
+  "inicio": 0.3,
+  "theme": "aldo",
+  "efeitos": [
+    {"tipo": "texto_atras", "t": [0, 2.2], "texto": "SAÚDE"},
+    {"tipo": "zoom", "t": [1.2, 2.2], "escala": 1.22},
+    {"tipo": "cartoes", "t": [4, 8], "itens": [{"valor": "NÚMERO", "rotulo": "dado oficial"}]},
+    {"tipo": "flash", "t": [8, 8.2]},
+    {"tipo": "quebra_moldura", "t": [8, 12], "titulo": "O que muda no bairro"},
+    {"tipo": "tela_dividida", "t": [12, 16], "titulo": "Atendimentos por mês", "dados": [["Set", 40], ["Out", 65], ["Nov", 92]]},
+    {"tipo": "holofote", "t": [16, 19], "texto": "Compromisso"},
+    {"tipo": "barra_prompt", "t": [19, 23], "texto": "Comenta BAIRRO que a equipe responde"},
+    {"tipo": "rotulo", "t": [0, 23], "texto": "PROJETO 01"}
+  ],
+  "legendas": {"srt": "minha_fala.srt", "destaques": ["saúde", "bairro"]}
+}

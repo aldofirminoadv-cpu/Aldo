@@ -136,6 +136,14 @@ python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
 | `ransom` | `text`, `size` (120), `step` (0,06 s por letra), `colors[]`, `seed` | letras recortadas de revista, cada uma numa caixinha de cor/fonte/inclinação diferente, entrando uma a uma (bom para números: "144 LITROS") |
 | `cutstrip` | `text`, `size`, `dur` (1,1 s), `color`, `text_color`, `font` (`serif`/`head`/`body`), `angle` | tesoura ✂️ percorre o contorno pontilhado e a tira com a manchete "solta" do papel |
 | `text` + `"typing": true` | `cps` | texto sendo digitado com cursor |
+| `prompt` | `text`, `type_delay` (0,3), `type_time` (1,6), `placeholder`, `color` (botão), `width` | barra de pedido estilo assistente de IA digitando a frase; o botão de enviar acende e pulsa no fim |
+| `pricetag` | `text`, `price`, `size`, `strike_at` (0,6 s), `x_mark` (true), `bg`, `angle` | etiqueta amarela riscada com X vermelho — **gancho contrário** ("ESPERAR A ELEIÇÃO pra ser ouvido" riscado) |
+| `gauge` | `value` (0–100), `max`, `suffix`, `label`, `low`/`high` ("LENTO"/"RÁPIDO"), `size`, `dur` | velocímetro vermelho→amarelo→verde com ponteiro e número |
+| `step` | `n`, `text`, `size`, `color` (bolinha), `bg` | passo numerado (bolinha azul + cartão branco); use 3 seguidos com `at` defasado |
+| `badge` | `text`, `size`, `bg` (#111), `color` (#FFD700), `angle` | selo flutuante curto que balança ("SÓ VOCÊ ESCREVE", "TEM JEITO MAIS RÁPIDO") |
+| `profile` | `handle`, `name`, `bio`, `avatar` (opcional), `stats` (só números reais), `button`, `tap_at`, `color` | tela de perfil com o dedo tocando SEGUIR → "SEGUINDO" (CTA de seguir no meio do vídeo) |
+| `dm` | `title`, `names[]`, `select`, `send_at`, `button` | lista de envio por direct com o contato marcado e ENVIAR → ENVIADO ("Manda pra quem precisa") |
+| `terminal` | `title`, `lines[]`, `step` (0,45 s), `dark`, `width` | janela de computador (3 bolinhas) com linhas sendo digitadas e "OK" verde — "o sistema resolveu" |
 
 ### Câmera, fundos e acabamento (por cena / globais)
 - `"camera": [{"t":0,"zoom":1},{"t":3,"zoom":1.3,"x":0.3,"y":0.4}]` — aproximação suave para um ponto.
@@ -143,8 +151,11 @@ python3 scripts/explainer.py roteiro_narrado.json -o reel.mp4
 - `bg.style`: `paper` (papel creme com meio-tom, use texto escuro com `"stroke": 0`), `neon` (preto com luzes se movendo, `colors`), `gradient` (`colors`),
   `newspaper` (página de jornal: `masthead`, `edition`), `kraft` (papel pardo com fibras), `lined` (folha de caderno),
   `cardstock` (cartolina na cor `color`: amarelo #E8C547, azul #1D2F78, vermelho #C73428…).
+  `dots` (fundo claro pontilhado de tela de app, `color` #F5F3ED, `dot`, `dot_alpha`), `solid` (cor lisa `color`).
 - Global `"stopmotion": 12` — a imagem muda só 12x por segundo e cada elemento treme 1–3 px (cara de animação feita à
   mão); a legenda continua fluida. Renderiza mais rápido. Use com transições `cut`.
+- `captions.keywords: ["bairro", "foto"]` — essas palavras ficam sempre coloridas depois de faladas (`keyword_colors`,
+  padrão amarelo #FFD700 e azul #3D8BFF), como nas legendas virais.
 - `captions.style: "box"` — legenda numa tira de papel clara com a palavra falada marcada em vermelho (`mark`, `box_color`).
 - `bg.video` aceita `start`, `speed`, `blur`, `dim`, `audio`, `volume`.
 - Global `"grain": true` — granulação de filme por cima de tudo.
@@ -162,6 +173,23 @@ Técnica (não o conteúdo): tudo parece recortado e colado à mão.
 - Globais: `"stopmotion": 12`, `"grain": true`, `captions.style: "box"`, `"progress_bar": false`.
 - Paleta: creme #E9E3D3/#F4EFE4, preto #222120, vermelho #C73428, azul #1D2F78, amarelo #E8C547 (mistura bem com o verde da marca).
 Exemplo completo: `examples/agua/narrado/03_economia_agua_colagem.json`.
+
+## Estilo "tela de app" / fórmula viral (referência: @ninja.automacoes, dez/2026 — reels de 160–180 mil views)
+Técnica (não o conteúdo): parece a tela de um aplicativo limpo explicando algo útil, com cortes a cada 1–2 s.
+- Visual: fundo `dots` claro (#F5F3ED/#F5F5F7), texto preto #111 (`"stroke": 0`), azul #0055FF/#0066FF, destaques
+  amarelo #FFD700 e laranja #E25C38; cartões brancos com sombra suave e cantos bem arredondados.
+- **Roteiro em 6 batidas** (o que fez os dois vídeos mais vistos funcionarem):
+  1. **Gancho contrário (0–2 s):** afirmação comum riscada (`pricetag`) ou medidor saindo do "LENTO" (`gauge`).
+  2. **Promessa simples:** `title` "em 3 passos" + `badge` ("tem jeito mais rápido").
+  3. **Passos numerados:** `step` 1, 2, 3 entrando um por vez; o pedido digitado na `prompt`.
+  4. **Prova visual:** `terminal` marcando OK, `chart`/`gauge`/`counter` com número real e fonte.
+  5. **CTA de seguir no meio** (≈ 60–70% do vídeo): cena azul com `profile` e o toque em SEGUIR.
+  6. **CTA de compartilhar + comentar:** `dm` ("Manda pra quem precisa") e `comment` com a palavra (ex.: BAIRRO).
+- Legenda: `captions.keywords` com 3–5 palavras-chave; `chunk` 3; transições `whip`/`zoom`/`slide` alternadas.
+- Para a política: sem avatar sintético do vereador (use foto real em `profile.avatar` ou as iniciais), sem números
+  inventados (`stats` só com dados reais), voz do locutor em 3ª pessoa.
+Exemplo completo: `examples/viral/01_formula_viral.json` (narrado: `examples/viral/narrado.json`).
+Para os efeitos em cima de **vídeo gravado** (texto atrás da cabeça, capa de revista etc.), veja `references/efeitos_fala.md`.
 
 ## Receitas rápidas
 - **Verdade × boato (mandato):** `scoreboard` no topo → por rodada: `title` com a frase + `image` (print oficial) + `stamp` VERDADE/BOATO → `pill` com a fonte.
