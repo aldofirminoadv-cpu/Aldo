@@ -73,10 +73,12 @@ Escolha o motor pelo formato:
 2. Confira antes de renderizar tudo:
    `python3 scripts/animate.py storyboard.json -o x --contact-sheet folha.png` (o `explainer.py` aceita as mesmas opções) (quadros-chave de cada cena e transição) ou `--preview-frame 1.0 previa.png` — abra a imagem e verifique legibilidade/corte.
 3. Renderize: `python3 scripts/animate.py storyboard.json -o reel.mp4`
+   Economia de modelo (opcional): Sonnet como modelo principal, Opus como conselheiro (`/advisor opus`) e Haiku para tarefas pequenas (ex.: explorar arquivos). No teste da Anthropic citado pelo @ninja.automacoes (03/12/2026): +2,7 pontos e 11,9% menos custo por tarefa — não verificado por nós.
 4. Para efeitos fotorrealistas (cachoeira/parede filmadas, B-roll gerado por IA) veja a seção final de `references/efeitos.md`. Para personagens/cartoon, use as cenas do Picsart: leia `picsart_scene_capabilities` e `picsart_scene_recipe`, monte com `picsart_scene_apply_template/patch`, valide e exporte com `picsart_scene_export` (consome créditos — confirme).
 
 ### 3B. Vídeo enviado pelo usuário
 1. Inspecione: `ffprobe` (duração, resolução, áudio). Para escolher os melhores trechos, extraia quadros (`ffmpeg -vf fps=1/2,scale=270:-1,tile=4x4`) e olhe, ou use `picsart_media_screen_moments` / `picsart_media_transcribe`.
+   **Estilo da casa ("edita o meu assim"):** guarde 3–5 Reels do próprio Aldo que mais performaram (ver `perfil_criador.md`) como referência de estilo e, ao editar, peça a edição a partir deles, em vez de descrever o estilo do zero a cada vídeo.
 2. Legendas: transcreva (Picsart `picsart_media_transcribe`) e escreva um `.srt` com frases de no máximo ~5 palavras por bloco, revisando ortografia. Ver `references/edicao.md`.
 3. Edite:
    ```
@@ -92,6 +94,7 @@ Escolha o motor pelo formato:
 ### 4. Legenda, hashtags e capa
 - Primeira linha da legenda = reforço do gancho (aparece antes do "mais").
 - Corpo curto com valor + pergunta para gerar comentário; CTA claro.
+- CTA de comentário com palavra-chave: "Comenta BAIRRO", "Comenta SAÚDE" etc. — só use se o gabinete conseguir responder os comentários; promessa sem resposta vira promessa vazia.
 - 3–8 hashtags: mistura de nicho específico + médias das tendências; nada de hashtag genérica gigante.
 - Capa: gere um quadro com o gancho (`--preview-frame` ou `ffmpeg -ss`) ou use `videoCoverMilliseconds`.
 - Se a skill `anthropic-skills:skill-instagram` estiver disponível, use-a para refinar legenda e tirar "cara de IA".
@@ -99,12 +102,13 @@ Escolha o motor pelo formato:
 ### 5. Publicação
 Ver `references/publicacao.md` (JSON pronto para Metricool, hospedagem do arquivo, horários).
 1. `getBrandSettings` → `blogId` e fuso. 2. `getBestTimeToPostByNetwork` para a semana. 3. O arquivo precisa de URL pública (Picsart `picsart_upload_local_files`/drive, Google Drive vinculado ao Metricool, ou outro host que o usuário indicar). 4. Mostre o resumo e peça aprovação. 5. `createScheduledPost` com `instagramData.type: "REEL"` (ou `TRIAL_REEL` para testar com não seguidores). Para TikTok/Shorts/Facebook Reels, inclua os providers no mesmo post. 6. Devolva os `plannerUrl`.
+7. Repost no segundo horário de pico (opcional, teste A/B de horário): republicar o mesmo Reels no dia seguinte em outro horário de pico e comparar views e comentários por palavra-chave.
 
 Sem Metricool: `picsart_social_post_preview` abre a prévia em que o próprio usuário clica em Postar/Agendar.
 
 ### 6. Medir e ajustar (a cada 7 dias)
 - Puxe métricas dos posts publicados (Metricool `getAnalyticsAvailableMetrics` → `getAnalyticsDataByMetrics`, ou Apify no próprio @).
-- Compare cada vídeo com a mediana do perfil: views, retenção/tempo médio se disponível, salvamentos, compartilhamentos, seguidores ganhos.
+- Compare cada vídeo com a mediana do perfil: views, retenção/tempo médio se disponível, salvamentos, compartilhamentos, seguidores ganhos, comentários por palavra-chave (métrica do CTA).
 - Registre em `historico_conteudo.md` (data, formato, gancho, duração, áudio, resultado) e diga o que repetir, o que mudar e qual será o próximo teste (um variável por vez: gancho, duração, formato, horário).
 
 ## Rotina automática (opcional)

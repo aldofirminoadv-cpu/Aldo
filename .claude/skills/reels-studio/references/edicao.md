@@ -42,6 +42,18 @@ ffmpeg -f concat -safe 0 -i lista.txt -c copy junto.mp4
 ```
 Aplique `--hook`/`--cta` só no arquivo final (rode `edit_video.py junto.mp4 ... --reframe none`).
 
+## Ritual de edição por pedidos (antes de renderizar)
+Método do @ninja.automacoes (23/11/2026) — reduz retrabalho e deixa a revisão do Aldo objetiva ("troca o 2, mantém o resto"):
+1. **3 pastas por vídeo** — `bruto/` (vídeo bruto), `referencia/` (Reels de referência) e `pronto/` (Reel final).
+2. **Storyboard numerado antes de renderizar** — lista numerada do que entra no vídeo, aprovada antes de exportar.
+3. **Correção pelo número** — ajustes pedidos pelo número da cena ("corrige o 3"), nunca reescrevendo o vídeo inteiro.
+
+## Sonorização pontual
+Som é o ponto fraco da edição por IA. Além da trilha de fundo original gerada por código (`scripts/trilha.py`), coloque **efeito sonoro pontual** (whoosh, batida, selo) no momento certo da linha do tempo:
+- **Openverse API** — mais de 5,2 milhões de áudios livres; o agente busca e baixa sozinho.
+- **Real SFX** — analisa a linha do tempo, detecta os momentos que pedem som e coloca o efeito no quadro exato.
+- **Earshot 0.3** — código aberto; cria um efeito sonoro novo a partir de um pedido em texto, quando a biblioteca não tem o que precisa.
+
 ## Capa
 ```
 ffmpeg -ss 0.8 -i reel.mp4 -frames:v 1 capa.jpg

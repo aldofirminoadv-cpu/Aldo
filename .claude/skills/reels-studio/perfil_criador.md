@@ -5,6 +5,12 @@
 - **Site:** aldobolinha.com
 - **5 pilares do mandato:** Cooperar · Preservar · Educar · Cuidar · Conectar (frases em `marca/README.md`)
 - **Slogans em uso:** "Perto das pessoas, perto de você" · "Tradição que inspira, Juventude que transforma."
+
+## Tom de voz — referência
+Todo roteiro novo deve soar como o Aldo, não como texto genérico. Referências de tom já registradas (não inventar falas):
+- "Perto das pessoas, perto de você" · "Tradição que inspira, Juventude que transforma" · "A força e a voz da nossa gente" · "Orgulho de ser Matense"
+- Guarde 3–5 falas reais dele, tiradas dos vídeos que mais performaram, como referência de tom antes de escrever um roteiro novo.
+- Nunca imitar a voz dele com voz sintética: narração sempre em terceira pessoa (TSE Res. 23.610/2019) — ver `references/nicho_politico.md`.
 - **Hashtags próprias:** #AldoBolinha #MataDeSaoJoao #matadesãojoão #Vereador #vereadordopovo
 - **Parcerias frequentes:** @paulobolinhamsj (pai, Vice-Prefeito) — coautoria em posts
 - **Nicho:** político / mandato municipal (Sede, Zona Rural e Litoral — Imbassaí, Açu da Torre etc.)

@@ -58,6 +58,9 @@ flash → barra/legenda gigante/rótulo/lista → legendas).
 | `lista` | `titulo` ("NESTE VÍDEO"), `itens[]`, `marcar_em[]` (segundos), `y` | lista lateral em vidro escuro, marcando e riscando cada item |
 | `selo` | `texto` ("FICA"), `cor`, `giro`, `x`, `y`, `tamanho` | carimbo que cai com batida |
 
+### Pedir o efeito pelo nome
+Peça cada efeito pelo nome, em português, um por comando ("põe legenda gigante", "põe zoom que atravessa no segundo 3"). Pedido vago ("edita esse vídeo") edita mal — é o motivo mais comum de o agente errar o corte. Nomes que já existem neste catálogo: `zoom` (soco / que atravessa), `barra_prompt`, `legenda_gigante`, `cartoes` (cartões de vidro por cima do ombro), `tela_dividida` (gráfico animado), `capa_revista` (mockup/capa de revista). Nomes novos, a pedir pelo nome e compor com os efeitos acima: **órbita** (a câmera gira ao redor da pessoa), **parede de manchetes** (manchetes em grade atrás da fala), **mundo de interface** (o vídeo vira tela de app), **gancho cinético** (texto em movimento no gancho) e **galeria** (grade de fotos/vídeos que entram em sequência).
+
 ### Legendas
 - `legendas.srt`: blocos de 2–5 palavras (ver `references/edicao.md`). As palavras de cada bloco acendem em sequência.
 - `legendas.words`: o `*_palavras.json` do `narrate.py` (tempos exatos).

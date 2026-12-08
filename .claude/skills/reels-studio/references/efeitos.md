@@ -31,6 +31,22 @@ Ajuste com `"transition_duration"`.
 `"counter": {"from": 0, "to": 150, "prefix": "R$ ", "suffix": " mil", "decimals": 0}`).
 Texto em relevo 3D: `"text_depth": 8` no roteiro (ou `"depth"` por cena).
 
+## Efeitos para pedir pelo nome (em português, um por comando)
+Peça cada efeito pelo nome, em português, um por comando ("põe zoom que atravessa no segundo 3", "põe parede de manchetes na cena 2"). Pedido vago ("edita esse vídeo") edita mal — segundo o @ninja.automacoes, é o motivo mais comum de o agente "editar mal". Ritmo: um efeito grande a cada 2–3 cenas, transições rápidas nas demais.
+
+| Efeito (pedir pelo nome) | O que faz | Onde já existe na skill |
+|---|---|---|
+| órbita | a câmera gira ao redor do assunto | novo — compor com `zoom` + pan |
+| parede de manchetes | grade de manchetes/prints atrás da fala | prints de manchete no `explainer.py` |
+| mundo de interface | o vídeo vira tela de app | seção "Estilo tela de app" em `references/explainer.md` |
+| gancho cinético | texto em movimento no gancho | `anim: words` / `zoom` no gancho |
+| barra de prompt | barra de pedido sendo digitada | `barra_prompt` em `references/efeitos_fala.md` |
+| letra de vidro | palavra grande com efeito de vidro | `cartoes` (estilo vidro) / `legenda_gigante` em `efeitos_fala.md` |
+| mockup de celular | o vídeo aparece dentro de um celular | vídeo dentro do celular no `explainer.py` |
+| galeria | grade de fotos/vídeos entrando em sequência | novo — compor com `media` + `overlay` |
+| cartões por cima do ombro | cartões de número sobre os ombros | `cartoes` em `efeitos_fala.md` |
+| gráfico animado | gráfico crescendo ao lado da fala | `tela_dividida` em `efeitos_fala.md` |
+
 ## Fotos, vídeos e recortes
 - `"media": "foto.jpg"` → fundo com zoom lento (Ken Burns) e escurecimento (`media_dim`).
 - `"media": "trecho.mp4"` → vídeo de fundo (cortado para 9:16 automaticamente).
@@ -49,3 +65,7 @@ Quando o usuário quiser cachoeira/parede real filmada, cenas 3D realistas ou B-
 - Adobe (`animate_design`, `video_create_quick_cut`, Firefly) e Picsart (`picsart_scene_*`, export) para motion e montagem.
 Sempre: avisar o custo antes, nunca gerar rosto/voz de pessoa real, marcar como conteúdo de IA. Use o clipe gerado
 como `media` de uma cena e aplique as transições locais por cima.
+
+## Reanimate — reconstruir animação em código
+Skill gratuita e de código aberto (MIT) para o Claude Code (técnica do @ninja.automacoes, vídeo 02/12/2026): reconstrói uma animação em código, grava a própria cópia e compara com o original, em geral de duas a cinco rodadas. No teste do próprio autor, na Vercel Toolbar, 417 de 417 quadros saíram idênticos. Funciona com site no ar, gravação de tela, MP4, GIF ou Lottie; pede Bun 1.1 ou mais novo, no macOS ou Linux. **Usar só em sites próprios ou com permissão** — fontes, imagens e código de outros sites continuam sendo dos donos deles.
+Uso prático: refazer animações de referência (ex.: estilo "tela de app", colagem, explicativo animado) com os textos, cores e imagens do mandato, sem copiar o conteúdo de terceiros. Anotação original: `reanimate-nota.md`.
