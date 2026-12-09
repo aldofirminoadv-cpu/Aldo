@@ -69,3 +69,17 @@ como `media` de uma cena e aplique as transições locais por cima.
 ## Reanimate — reconstruir animação em código
 Skill gratuita e de código aberto (MIT) para o Claude Code (técnica do @ninja.automacoes, vídeo 02/12/2026): reconstrói uma animação em código, grava a própria cópia e compara com o original, em geral de duas a cinco rodadas. No teste do próprio autor, na Vercel Toolbar, 417 de 417 quadros saíram idênticos. Funciona com site no ar, gravação de tela, MP4, GIF ou Lottie; pede Bun 1.1 ou mais novo, no macOS ou Linux. **Usar só em sites próprios ou com permissão** — fontes, imagens e código de outros sites continuam sendo dos donos deles.
 Uso prático: refazer animações de referência (ex.: estilo "tela de app", colagem, explicativo animado) com os textos, cores e imagens do mandato, sem copiar o conteúdo de terceiros. Anotação original: `reanimate-nota.md`.
+
+## Efeitos do vídeo de referência (Anderson Sá, 08/12/2026)
+Estilo documentado em `references/estilo-video-referencia.md` (vídeo em
+`referencia/video-anderson-sa-08-12.mp4`, material interno — não vai para o repo).
+
+| Efeito (pedir pelo nome) | O que faz | Onde está |
+|---|---|---|
+| checklist animada | cartão escuro com itens marcados um a um, contador `NN/TT` e rodapé | `draw_checklist` em `animate.py` (cena com `"checklist": {...}`); receita em `estilo-video-referencia.md` §6 |
+| cartão de foto empilhado | duas fotos com borda branca, levemente rotacionadas e sobrepostas | receita em `estilo-video-referencia.md` §4 (Pillow: cartão + `rotate(±2)`) |
+| bolha de comentário | retângulo branco com avatar azul e `@handle`, CTA de seguir | receita em `estilo-video-referencia.md` §7 |
+| caixa de pergunta | pílula branca com avatar, `você • agora` e pergunta, CTA de comentário | receita em `estilo-video-referencia.md` §8 |
+
+O chip de logo `aldo.bolinha` (fixo no canto superior esquerdo) e o título cinético
+gigante do gancho também estão documentados no mesmo arquivo (§1 e §2).

@@ -24,7 +24,11 @@ Roteiro (todas as chaves são opcionais, exceto "scenes"):
       "overlay": {"path": "recorte.png", "pos": [0.5, 0.78], "scale": 0.55},  # PNG transparente
       "fx": ["bricks_build", "waterfall", "rain", "confetti", "shine", "shake"],
       "transition": "cut | fade | slide | zoom | flash | glitch | wall_break | water",
-      "transition_duration": 1.2
+      "transition_duration": 1.2,
+      "checklist": {"title": "COBRANÇAS DO TRADE", "items": ["item um", "item dois"],
+                    "per_item": 1.0, "footer": "+ várias outras demandas",
+                    "note": "Várias demandas levadas pelo trade",
+                    "note_highlight": ["trade"]},  # cartão de checklist animada (ver draw_checklist)
     }
   ]
 }
@@ -38,6 +42,8 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# common.py fica na raiz da skill (um nível acima de scripts/)
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from common import die, find_font, hex_to_rgb, require  # noqa: E402
 
 try:
@@ -48,6 +54,12 @@ except ImportError:
 
 W, H = 1080, 1920
 MARGIN = 90
+# checklist animada (estilo vídeo de referência Anderson Sá, 08/12/2026)
+CHECK_CARD = "#16171C"     # fundo do cartão
+CHECK_GOLD = "#F0C92A"     # borda dourada e título
+CHECK_GREEN = "#B2D24B"    # check e rodapé (verde da marca)
+CHECK_BLUE = "#1447C4"     # palavra de destaque na pílula
+CHECK_GRAY = "#9CA3AF"     # item ainda não marcado
 TRANSITION_DEFAULT = {"fade": 0.4, "slide": 0.45, "zoom": 0.5, "flash": 0.35, "glitch": 0.4,
                       "wall_break": 1.3, "water": 1.2}
 # fração da transição em que o conteúdo novo aparece (a animação do texto começa aí)
@@ -368,6 +380,7 @@ class Renderer:
         self.depth = int(story.get("text_depth", 0))
         self.font_path = find_font(story.get("font"))
         self.fonts, self.grad_cache, self.media_cache, self.readers, self.end_cache = {}, {}, {}, {}, {}
+        self.extra_fonts = {}
         rnd = random.Random(7)
         self.particles = [(rnd.random() * W, rnd.random() * H, rnd.uniform(6, 22), rnd.uniform(0.2, 0.8))
                           for _ in range(26)]
@@ -609,6 +622,106 @@ class Renderer:
         paste(img, o2, x, y)
         return img
 
+    # ---------- checklist animada
+    def serif_italic(self, size):
+        """Serifa itálica do rodapé da checklist (estilo Playfair Display Italic)."""
+        key = ("serif_italic", size)
+        if key not in self.extra_fonts:
+            path = "/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf"
+            self.extra_fonts[key] = (ImageFont.truetype(path, size) if os.path.exists(path)
+                                     else self.font(size))
+        return self.extra_fonts[key]
+
+    def draw_checklist(self, img, scene, lt):
+        """Cartão de checklist animada (estilo vídeo de referência Anderson Sá, 08/12/2026).
+
+        Cena com `"checklist": {"title": ..., "items": [...], "per_item": 1.0,
+        "footer": ..., "note": ..., "note_highlight": [...]}`. Cada item é marcado
+        um por vez (um "ding" por marcação, ver sfx_events); o item marcado ganha
+        destaque branco e o contador `NN/TT` avança. O rodapé só aparece quando
+        todos os itens estão marcados. Geometria em 1080x1920, medida do vídeo de
+        referência (720x1280, escala x1.5).
+        """
+        cfg = scene["checklist"]
+        items = list(cfg.get("items", []))
+        total = len(items)
+        if total == 0:
+            return img
+        per_item = float(cfg.get("per_item", 1.0))
+        checked = max(0, min(total, int(lt // per_item))) if lt >= 0 else 0
+        hi = checked - 1  # último item marcado (destaque branco)
+        x0, x1 = 42, W - 42
+        row_h, head_h = 100, 150
+        foot_h = 78 if cfg.get("footer") else 0
+        y0 = 465
+        y1 = y0 + head_h + total * row_h + foot_h + 30
+        # borda dourada deslocada (só aparece na direita e embaixo, como no original)
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        d.rounded_rectangle((x0 + 10, y0 + 10, x1 + 10, y1 + 10), radius=36,
+                            fill=hex_to_rgb(CHECK_GOLD) + (255,))
+        d.rounded_rectangle((x0, y0, x1, y1), radius=36, fill=hex_to_rgb(CHECK_CARD) + (255,))
+        img.alpha_composite(layer)
+        d = ImageDraw.Draw(img)
+        # título + contador
+        tf = self.font(54)
+        d.text((x0 + 48, y0 + 38), str(cfg.get("title", "")).upper(), font=tf,
+               fill=hex_to_rgb(CHECK_GOLD) + (255,))
+        counter = f"{checked:02d}/{total:02d}"
+        cf = self.font(48)
+        d.text((x1 - 48 - cf.getlength(counter), y0 + 42), counter, font=cf,
+               fill=hex_to_rgb(CHECK_GRAY) + (255,))
+        d.line((x0 + 48, y0 + 118, x1 - 48, y0 + 118), fill=(255, 255, 255, 40), width=2)
+        # itens
+        for i, item in enumerate(items):
+            ry = y0 + head_h + i * row_h
+            done = i < checked
+            if i == hi:
+                d.rounded_rectangle((x0 + 24, ry, x1 - 24, ry + 88), radius=22,
+                                    fill=(255, 255, 255, 255))
+            bx, by, bs = x0 + 48, ry + 17, 54
+            if done:
+                d.rounded_rectangle((bx, by, bx + bs, by + bs), radius=14,
+                                    fill=hex_to_rgb(CHECK_GREEN) + (255,))
+                # check desenhado (não depende de glifo da fonte)
+                d.line((bx + 12, by + 28, bx + 24, by + 40, bx + 44, by + 16),
+                       fill=(0, 0, 0, 255), width=6, joint="curve")
+            else:
+                d.rounded_rectangle((bx, by, bx + bs, by + bs), radius=14,
+                                    outline=hex_to_rgb(CHECK_GRAY) + (255,), width=4)
+            size = 46
+            while size > 28:
+                f = self.font(size)
+                if f.getlength(item) <= x1 - (x0 + 130) - 48:
+                    break
+                size -= 2
+            color = (0, 0, 0) if i == hi else ((255, 255, 255) if done else hex_to_rgb(CHECK_GRAY))
+            d.text((x0 + 130, ry + (88 - size) / 2 - 4), item, font=self.font(size),
+                   fill=color + (255,))
+        # rodapé (só quando todos marcados)
+        if cfg.get("footer") and checked >= total:
+            ff = self.serif_italic(44)
+            ft = str(cfg["footer"])
+            d.text(((W - ff.getlength(ft)) / 2, y1 - 72), ft, font=ff,
+                   fill=hex_to_rgb(CHECK_GREEN) + (255,))
+        # pílula abaixo do cartão
+        note = cfg.get("note")
+        if note:
+            words = note.split()
+            hl = {w.lower().strip(".,!?") for w in cfg.get("note_highlight", [])}
+            nf = self.font(44)
+            widths = [nf.getlength(w) for w in words]
+            tw = sum(widths) + nf.getlength(" ") * (len(words) - 1)
+            px0, py0 = (W - tw - 96) / 2, y1 + 48
+            d.rounded_rectangle((px0, py0, px0 + tw + 96, py0 + 84), radius=42,
+                                fill=(255, 255, 255, 255))
+            x = px0 + 48
+            for w, ww in zip(words, widths):
+                col = hex_to_rgb(CHECK_BLUE) if w.lower().strip(".,!?") in hl else (0, 0, 0)
+                d.text((x, py0 + 16), w, font=nf, fill=col + (255,))
+                x += ww + nf.getlength(" ")
+        return img
+
     # ---------- cena completa
     def render_scene(self, i, lt, t):
         scene = self.scenes[i]
@@ -629,6 +742,8 @@ class Renderer:
         if "rain" in fx:
             img.alpha_composite(Image.new("RGBA", (W, H), (0, 0, 20, 50)))
             self.water.draw_rain(img, t)
+        if scene.get("checklist"):
+            self.draw_checklist(img, scene, lt)
         img = self.draw_overlay(img, scene, alt)
         tl = self.text_layer(scene, alt, lt, dur)
         img.alpha_composite(tl)
@@ -766,6 +881,11 @@ class Renderer:
                 ev.append(("ding", st + 0.1, 0.8))
             if "shake" in fx:
                 ev.append(("impact", st, 0.7))
+            if sc.get("checklist"):
+                cl = sc["checklist"]
+                pi = float(cl.get("per_item", 1.0))
+                for k in range(len(cl.get("items", []))):
+                    ev.append(("ding", st + (k + 1) * pi, 0.3))
         return ev
 
 
